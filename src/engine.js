@@ -245,7 +245,7 @@ function flushSup(){
  const g={};for(const id of S.supQ){const x=S.exs[id];if(!x||!ACTIVE.includes(x.state))continue;const r=S.recs[x.rec];const k=x.owner+'|'+(r?r.date+'|'+r.shift:'-')+'|'+(x.type==='EX-01'||x.type==='EX-03'?'A':'B');(g[k]=g[k]||[]).push(x)}
  S.supQ=[];
  for(const[k,xs]of Object.entries(g)){const[owner,date,shift,kind]=k.split('|');const sd=shift&&shift!=='null'?shiftDef(shift):null;
-  const v={count:xs.length,shift_name:sd?sd.name:'Unrostered',shift_date:date&&date!=='-'?dds(date):'',link:'aeas.app/q'};
+  const v={count:xs.length,shift_name:sd?sd.name:'Unrostered',shift_date:date&&date!=='-'?dds(date):'',link:'aeas-six.vercel.app'};
   userMsg(owner,kind==='A'?'MSG-S01':'MSG-S04',v)}
 }
 function cancelEx(x,why){transition(x,'CANCELLED',SYS,why);x.by='SYSTEM';const o=x.rec&&claimOT(x);if(o&&o.status==='PENDING')cancelOT(o,SYS,'Exception cancelled')}
@@ -285,8 +285,8 @@ function escalate(){
   if(age>=cfg('escalation.manager_hours')*HR&&x.esc<2){x.esc=2;if(x.state!=='ESCALATED')transition(x,'ESCALATED',SYS,'Unresolved for '+cfg('escalation.manager_hours')+' h (BR-21)');(esc[x.owner]=esc[x.owner]||[]).push(x)}
   if((x.type==='EX-01'||x.type==='EX-03')){const p=periodOf(S.recs[x.rec].date);if(age>=cfg('autoclose.after_hours')*HR||(p&&now>=p.cutoff))autoClose(x,age>=cfg('autoclose.after_hours')*HR?'Unresolved '+cfg('autoclose.after_hours')+' h after shift end (BR-20)':'Cut-off reached (BR-20)')}
  }
- for(const[o,xs]of Object.entries(rem)){const old=Math.max(...xs.map(x=>now-x.base));userMsg(o,'MSG-S02',{count:openFor(o).length,age:Math.floor(old/HR),link:'aeas.app/q'})}
- for(const[o,xs]of Object.entries(esc)){const v={count:xs.length,supervisor_name:user(o).name,hours:cfg('escalation.manager_hours'),link:'aeas.app/hr'};userMsg('U-RUWAN','MSG-M01',v,'EMAIL');userMsg('U-DILANI','MSG-M01',v,'EMAIL')}
+ for(const[o,xs]of Object.entries(rem)){const old=Math.max(...xs.map(x=>now-x.base));userMsg(o,'MSG-S02',{count:openFor(o).length,age:Math.floor(old/HR),link:'aeas-six.vercel.app'})}
+ for(const[o,xs]of Object.entries(esc)){const v={count:xs.length,supervisor_name:user(o).name,hours:cfg('escalation.manager_hours'),link:'aeas-six.vercel.app'};userMsg('U-RUWAN','MSG-M01',v,'EMAIL');userMsg('U-DILANI','MSG-M01',v,'EMAIL')}
 }
 const openFor=uid=>Object.values(S.exs).filter(x=>x.owner===uid&&ACTIVE.includes(x.state));
 function autoClose(x,why){
@@ -339,7 +339,7 @@ function handleReply(from,text,chan){
  if(x.state==='NOTIFIED')transition(x,'WORKER_RESPONDED',W);
  const endRef=x.type==='EX-03'?x.sugg:r.e;
  if(t>endRef){const old=claimOT(x);if(old&&old.status==='PENDING')cancelOT(old,W,'Replaced by new claim');createOT({no:e.no,date:r.date,shift:r.shift,end:t,reason:'Worker claim by '+m.ch,origin:'WORKER_CLAIM',actor:W});
-  userMsg(x.owner,'MSG-S03',{worker_name:e.name,shift_date:dds(r.date),time:tm(t),link:'aeas.app/q'})}
+  userMsg(x.owner,'MSG-S03',{worker_name:e.name,shift_date:dds(r.date),time:tm(t),link:'aeas-six.vercel.app'})}
  workerMsg(e,'MSG-W03',{time:tm(t)},x.id);
  return{ok:true,why:`Claim ${tm(t)} sent to supervisor${t>endRef?' with an OT request':''}.`};
 }
@@ -475,10 +475,12 @@ function runTo(target,onStep){
 }
 // history actors: simulate realistic past behaviour before the demo starts
 function bots(){
- const now=S.now,rnd=S.rng;
+ const now=S.now,rnd=S.rng||Math.random,live=S.bots==='live';
  for(const x of Object.values(S.exs)){
   if(x.bot||!ACTIVE.includes(x.state))continue;
-  if(x.detected>S.start-3*HR){x.bot=true;continue}
+  if(live){x.bot=true;const r0=S.recs[x.rec];if(!r0||!(x.type==='EX-01'||x.type==='EX-03'))continue;let t0=x.detected;if(quiet(t0))t0=Math.floor((t0+DAY-cfg('notify.quiet_end')*HR)/DAY)*DAY+cfg('notify.quiet_end')*HR;const k0=rnd();
+   if(k0<.5)S.botQ.push({t:t0+(8+rnd()*40)*MIN,f:'reply',x:x.id,v:'1'});else if(k0<.62){const c=r0.e+(30+Math.floor(rnd()*5)*15)*MIN;S.botQ.push({t:Math.max(c,t0)+(10+rnd()*30)*MIN,f:'reply',x:x.id,v:'2 '+tm(c).replace(':','')})}continue}
+  if(x.detected>S.start-10*HR){x.bot=true;continue}
   x.bot=true;const r=S.recs[x.rec];if(!r)continue;
   let t=x.detected,k=rnd();
   if(quiet(t))t=Math.floor((t+DAY-cfg('notify.quiet_end')*HR)/DAY)*DAY+cfg('notify.quiet_end')*HR+DAY*0;
@@ -489,7 +491,7 @@ function bots(){
   }else if(x.type!=='EX-08'&&x.type!=='EX-10'&&k<.85)S.botQ.push({t:t+(1+rnd()*6)*HR,f:'sup',x:x.id});
   else if(k<.85)S.botQ.push({t:t+(2+rnd()*8)*HR,f:'hr',x:x.id});
  }
- const due=S.botQ.filter(b=>b.t<=now&&b.t<S.start);S.botQ=S.botQ.filter(b=>!(b.t<=now));
+ const due=S.botQ.filter(b=>b.t<=now&&(live||b.t<S.start));S.botQ=S.botQ.filter(b=>!(b.t<=now));
  for(const b of due){const x=S.exs[b.x];if(!ACTIVE.includes(x.state))continue;const r=S.recs[x.rec];
   try{
    if(b.f==='reply')handleReply(emp(x.emp).mobile,b.v);
@@ -512,28 +514,31 @@ const NAMES=['Sunil Bandara','Chaminda Rathnayake','Pradeep Kumara','Mohamed Riz
  'Dinesh Priyantha','Mahesh Ekanayake','Faizal Hameed','Upul Senanayake','Gayan Pathirana','Kumaran Sivakumar','Janaka Ranasinghe','Roshan Abeysekara','Ishara Weerasinghe','Ajith Karunaratne','Ravi Shankar','Sampath Liyanage',
  'Nalin Wickramasinghe','Ibrahim Nazeer','Chathura Gamage','Prasanna Kodithuwakku','Vijay Ganesan','Sandun Perera','Harsha Bandara','Ashan Fonseka','Murali Thevarajah','Damith Samarasinghe','Buddhika Jayalath','Anton Fernando'];
 const TAMIL=new Set([3,6,11,14,17,22,25,28,32]);
-function newState(){
+const colomboNow=()=>Math.floor((Date.now()+5.5*HR)/MIN)*MIN;
+function periodsFor(day){const d=new Date(day);let y=d.getUTCFullYear(),m=d.getUTCMonth();if(d.getUTCDate()>25){m++;if(m>11){m=0;y++}}const out=[];for(let k=0;k<2;k++){const mm=(m+k)%12,yy=y+Math.floor((m+k)/12);const e=Date.UTC(yy,mm,25),s=Date.UTC(yy,mm-1,26);out.push({id:yy+'-'+pad(mm+1),start:dstr(s),end:dstr(e),cutoff:e+(23*60+59)*MIN,status:'OPEN'})}return out}
+function newState(startAt){
+ const start=startAt||colomboNow(),anchor=dstr(start);
  const rng=mulberry(20261214);
- S={v:1,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start:Date.UTC(2026,11,14,15,20),lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
+ S={v:2,anchor,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start,lastIngest:0,lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
   types:Object.fromEntries(Object.keys(EXT).map(k=>[k,true])),tpl:JSON.parse(JSON.stringify(TPL)),reasons:REASONS.slice(),
   warehouses:[{code:'WH-PEL',name:'Peliyagoda warehouse'},{code:'WH-KEL',name:'Kelaniya warehouse'}],
   devices:[{code:'PEL-G1-IN',wh:'WH-PEL',gate:'Main gate',dir:'IN',vendor:'Biometric terminal',tol:120},{code:'PEL-G1-OUT',wh:'WH-PEL',gate:'Main gate',dir:'OUT',vendor:'Biometric terminal',tol:120},{code:'KEL-G1',wh:'WH-KEL',gate:'Gate 1',dir:null,vendor:'Biometric terminal',tol:120},{code:'KEL-G2',wh:'WH-KEL',gate:'Loading bay',dir:null,vendor:'Biometric terminal',tol:120}],
   teams:[{id:'T-A',wh:'WH-PEL',name:'Alpha',sup:'U-NIMAL'},{id:'T-B',wh:'WH-PEL',name:'Bravo',sup:'U-KASUN'},{id:'T-C',wh:'WH-KEL',name:'Charlie',sup:'U-FATHIMA'}],
-  users:[{id:'U-NIMAL',name:'Nimal Perera',role:'SUPERVISOR',mobile:'+94 77 555 0101',scope:'Team Alpha · Peliyagoda'},{id:'U-KASUN',name:'Kasun Jayasuriya',role:'SUPERVISOR',mobile:'+94 77 555 0102',scope:'Team Bravo · Peliyagoda'},{id:'U-FATHIMA',name:'Fathima Rizwan',role:'SUPERVISOR',mobile:'+94 77 555 0103',scope:'Team Charlie · Kelaniya'},
-   {id:'U-DILANI',name:'Dilani Fernando',role:'HR',email:'hr.attendance@example.lk',scope:'All warehouses'},{id:'U-RUWAN',name:'Ruwan Silva',role:'MANAGER',email:'ops.manager@example.lk',scope:'All warehouses'},{id:'U-ADMIN',name:'System admin',role:'ADMIN',email:'it.admin@example.lk',scope:'All'}],
+  users:[{id:'U-NIMAL',name:'Nimal Perera',role:'SUPERVISOR',mobile:'+94 77 123 0101',login:'0771230101',scope:'Team Alpha · Peliyagoda'},{id:'U-KASUN',name:'Kasun Jayasuriya',role:'SUPERVISOR',mobile:'+94 77 123 0102',login:'0771230102',scope:'Team Bravo · Peliyagoda'},{id:'U-FATHIMA',name:'Fathima Rizwan',role:'SUPERVISOR',mobile:'+94 77 123 0103',login:'0771230103',scope:'Team Charlie · Kelaniya'},
+   {id:'U-DILANI',name:'Dilani Fernando',role:'HR',login:'dilani',scope:'All warehouses'},{id:'U-RUWAN',name:'Ruwan Silva',role:'MANAGER',login:'ruwan',scope:'All warehouses'},{id:'U-ADMIN',name:'System admin',role:'ADMIN',login:'admin',scope:'All'}],
   shifts:[{code:'MORNING',name:'Morning',start:360,end:840,brk:0,from:'2026-01-01'},{code:'EVENING',name:'Evening',start:840,end:1320,brk:0,from:'2026-01-01'},{code:'NIGHT',name:'Night',start:1320,end:360,brk:0,from:'2026-01-01'}],
-  periods:[{id:'2026-12',start:'2026-11-26',end:'2026-12-25',cutoff:Date.UTC(2026,11,25,23,59),status:'OPEN'},{id:'2027-01',start:'2026-12-26',end:'2027-01-25',cutoff:Date.UTC(2027,0,25,23,59),status:'OPEN'}],
+  periods:periodsFor(dayMs(anchor)),
   emps:[],roster:[],punches:[],recs:{},exs:{},ots:[],msgs:[],wb:{},audit:[],adj:[],empMap:{},supQ:[],botQ:[],bots:true,hrisUp:true,gw:{SMS:true,WHATSAPP:true,PUSH:true,EMAIL:true},jobs:{},csvLog:[]};
- NAMES.forEach((n,i)=>{const t=['T-A','T-B','T-C'][Math.floor(i/12)];S.emps.push({no:'E'+(1001+i),name:n,mobile:'+94 77 555 '+(2001+i),lang:TAMIL.has(i)?'ta':i%3===0?'en':'si',channel:i%2?'WHATSAPP':'SMS',wh:team(t)?team(t).wh:(t==='T-C'?'WH-KEL':'WH-PEL'),team:t,otEligible:i!==10&&i!==30,status:'ACTIVE'})});
+ NAMES.forEach((n,i)=>{const t=['T-A','T-B','T-C'][Math.floor(i/12)];S.emps.push({no:'E'+(1001+i),name:n,mobile:'+94 7'+[1,2,5,6,7,8][i%6]+' '+(311+i*7%600)+' '+(1000+i*263%9000),lang:TAMIL.has(i)?'ta':i%3===0?'en':'si',channel:i%2?'WHATSAPP':'SMS',wh:team(t)?team(t).wh:(t==='T-C'?'WH-KEL':'WH-PEL'),team:t,otEligible:i!==10&&i!==30,status:'ACTIVE'})});
  for(const e of S.emps)e.wh=S.teams.find(t=>t.id===e.team).wh;
  const shOf=i=>['MORNING','EVENING','NIGHT'][Math.floor((i%12)/4)];
- const dates=[];for(let d=8;d<=16;d++)dates.push('2026-12-'+pad(d));
+ const dates=[];for(let d=-6;d<=3;d++)dates.push(dstr(dayMs(anchor)+d*DAY));
  S.emps.forEach((e,i)=>{if(e.no==='E1024')return;dates.forEach((date,di)=>{S.roster.push({emp:e.no,date,shift:shOf(i),src:'HRIS',rest:di<6&&di===(i%6)&&!(i%12===0)})})});
  let n=0;const P=(no,t,dir,delay)=>{const e=IX.emp?.[no]||S.emps.find(x=>x.no===no);const kel=e?e.wh==='WH-KEL':true;
   S.punches.push({n:++n,src:'HRIS',emp:no,dev:kel?(rng()<.7?'KEL-G1':'KEL-G2'):(dir==='OUT'?'PEL-G1-OUT':'PEL-G1-IN'),t,dir:kel?null:dir,recv:t+(delay!=null?delay:(1+Math.floor(rng()*4))*MIN)})};
  const T=(date,h,m)=>dayMs(date)+(h*60+m)*MIN;
  const special={};
- const D='2026-12-14',N='2026-12-15';
+ const D=dstr(dayMs(anchor)-DAY),N=anchor;
  const sp=(no,f)=>special[no+'|'+D]=f;
  sp('E1001',()=>{P('E1001',T(D,5,52),'IN');P('E1001',T(D,5,53),'IN');P('E1001',T(D,14,6),'OUT')});
  sp('E1002',()=>P('E1002',T(D,5,55),'IN'));
@@ -551,7 +556,7 @@ function newState(){
  for(const date of dates){
   if(date<'2026-12-14'||date>'2026-12-14'||true){}
   S.emps.forEach((e,i)=>{
-   if(e.no==='E1024'){if(date<='2026-12-15'){const b=date===D?[13,50,22,10]:[13,40+Math.floor(rng()*15),22,2+Math.floor(rng()*10)];P('E1024',T(date,b[0],b[1]),'IN');P('E1024',T(date,b[2],b[3]),'OUT')}return}
+   if(e.no==='E1024'){if(date<=N){const b=date===D?[13,50,22,10]:[13,40+Math.floor(rng()*15),22,2+Math.floor(rng()*10)];P('E1024',T(date,b[0],b[1]),'IN');P('E1024',T(date,b[2],b[3]),'OUT')}return}
    const ro=S.roster.find(r=>r.emp===e.no&&r.date===date);if(!ro||ro.rest)return;
    if(special[e.no+'|'+date]){special[e.no+'|'+date]();return}
    const{s,e:en}=inst(date,ro.shift),k=rng(),late=rng()<.03?(60+rng()*120)*MIN:null;
@@ -567,10 +572,10 @@ function newState(){
  P('E9999',T(D,12,30),null);S.punches[S.punches.length-1].dev='KEL-G1';
  S.rng=rng;
  reindex();
- S.now=Date.UTC(2026,11,8,0,0);S.lastIngest=S.now;
+ S.now=dayMs(dates[0]);S.lastIngest=S.now;
  runTo(S.start);
- S.bots=false;S.botQ=[];delete S.rng;
+ S.bots='live';S.botQ=[];delete S.rng;
  return S;
 }
 function loadState(o){S=o;reindex();for(const k of Object.keys(TPL))if(!S.tpl[k])S.tpl[k]=JSON.parse(JSON.stringify(TPL[k]))}
-if(typeof module!=='undefined')module.exports={get S(){return S},newState,runTo,tick,handleReply,resolveEx,bulkResolve,lockPeriod,readiness,parseReply,recStatus,createOT,approveOT,retryFailed,dt,tm,MIN,HR,DAY,EXT,processEmp,setHris:v=>S.hrisUp=v};
+if(typeof module!=='undefined')module.exports={get S(){return S},colomboNow,newState,runTo,tick,handleReply,resolveEx,bulkResolve,lockPeriod,readiness,parseReply,recStatus,createOT,approveOT,retryFailed,dt,tm,MIN,HR,DAY,EXT,processEmp,setHris:v=>S.hrisUp=v};

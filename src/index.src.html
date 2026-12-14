@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#231F20">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Attendance Exception Automation</title>
-<meta name="claude:search" content="A mobile-first working prototype of an attendance exception system for warehouse shift workers, in yellow and charcoal. Supervisors clear missing checkouts from a mobile queue, workers reply to text messages on a simulated phone, and HR runs the exception console, payroll cut-off, HRIS write-back, reports and audit log. A simulated clock replays a week of gate punches so the rules can be tried end to end.">
+<meta name="claude:search" content="A mobile-first attendance exception system for warehouse shift workers, in yellow and charcoal. Supervisors clear missing checkouts from a mobile queue, workers reply to text messages on a simulated phone, and HR runs the exception console, payroll cut-off, HRIS write-back, reports and audit log. A simulated clock replays a week of gate punches so the rules can be tried end to end.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tw table td:first-child,.tw table th:first-child{padding-left:14px}
 /* queue */
 .qwrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:1000px){.qwrap{grid-template-columns:minmax(0,1fr) 340px}}
+@media(min-width:1000px){.qwrap:has(>aside){grid-template-columns:minmax(0,1fr) 340px}}
 .sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .sum div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
 .sum b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -155,6 +155,19 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 .seg label:has(input:checked){background:var(--soft)}
 .big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1}
 
+.acct{margin-left:4px;display:flex;align-items:center;gap:10px;background:#2f2a2b;border:1px solid #4a4445;border-radius:999px;padding:4px 14px 4px 4px;color:#f4f1ec;cursor:pointer;min-height:44px}
+.acct:empty{display:none}.av.sm{width:34px;height:34px;font-size:13px;background:var(--yel);color:#231F20;grid-row:auto}
+.an{display:flex;flex-direction:column;line-height:1.15;text-align:left}.an b{font-size:14px}.an small{color:#bdb7b0;font-size:12px}
+body.out .top,body.out nav{display:none}
+body.out main{max-width:none;padding:0}
+.login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:var(--char);background-image:linear-gradient(160deg,#231F20 0 55%,#2c2627 55%)}
+.lcard{background:var(--panel);border-radius:20px;padding:28px 24px;width:min(420px,100%);box-shadow:0 30px 80px rgb(0 0 0/.35);border-top:6px solid var(--yel)}
+.lcard h1{font-size:28px;margin:22px 0 14px}
+.lbrand{display:flex;gap:12px;align-items:center}.lbrand .mark{width:44px;height:44px}.lbrand b{display:block;font-size:22px;line-height:1}.lbrand span{color:var(--mute);font-size:15px}
+.seg.wide{display:flex;width:100%;margin-bottom:16px}.seg.wide label{flex:1;justify-content:center}
+.big1{min-height:52px;font-size:17px;width:100%}
+.lfoot{color:#bdb7b0;font-size:14px;margin-top:18px}
+@media(max-width:760px){.an{display:none}.acct{padding:4px;margin-left:0}}
 .mphone{display:none}
 nav a .sl{display:none}nav a svg{display:none}
 @media(max-width:760px){
@@ -179,7 +192,7 @@ nav a .sl{display:none}nav a svg{display:none}
  .bulk{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));margin:0;z-index:16}
  .bulk b{white-space:nowrap}.bulk .btn.p{flex:1 1 100%;min-height:46px}
  .phone .scr{height:max(440px,calc(100vh - 300px))}
- .toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto}
+ .toast{top:calc(74px + env(safe-area-inset-top,0px));bottom:auto}
  .modal{align-items:flex-end;padding:0}
  .dlg{border-radius:18px 18px 0 0;max-height:94vh;overflow-y:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
  .dlg .grid.g2{grid-template-columns:minmax(0,1fr)}.dlg .tl{order:2}
@@ -197,13 +210,12 @@ nav a .sl{display:none}nav a svg{display:none}
 </head>
 <body>
 <header class="top">
- <div class="brand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#FFC20E"/><path d="M8 21V9h4v8h7v4z" fill="#231F20"/><circle cx="21" cy="11" r="3" fill="#C8102E"/></svg><b>AEAS</b><span>Attendance exception automation</span></div>
- <div class="clock"><b id="clk">Loading…</b><small>Simulated clock · Asia/Colombo</small></div>
- <div class="adv" role="group" aria-label="Advance the simulated clock"><button data-adv="15">+15 min</button><button data-adv="60">+1 h</button><button data-adv="360">+6 h</button><button data-adv="1440">+1 day</button></div>
- <label class="who">View as <select id="who"></select></label>
+ <div class="brand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#FFC20E"/><path d="M8 21V9h4v8h7v4z" fill="#231F20"/><circle cx="21" cy="11" r="3" fill="#C8102E"/></svg><b>UltraTech</b><span>Attendance</span></div>
+ <div class="clock"><b id="clk"></b><small id="clks">Colombo time</small></div>
+ <button class="acct" id="acct" data-act="acct" aria-label="Account"></button>
 </header>
 <nav id="nav" class="scroll" aria-label="Screens"></nav>
-<main id="main"><p class="mute">Building a simulated week of gate punches…</p></main>
+<main id="main"><p class="mute">Loading…</p></main>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -212,9 +224,10 @@ nav a .sl{display:none}nav a svg{display:none}
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='aeas-state-v1',UKEY='aeas-ui-v1';
-let U={who:'U-NIMAL',view:'',lang:'en',sel:[],phone:null,f:{},tlEmp:'E1003',rep:'R-01',teamDate:null,otDate:null};
+const clean=v=>String(v??'').replace(/\s*\((?:[A-Z]{1,3}-[A-Z0-9]+)[^)]*\)/g,'');
+const esc=v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='aeas-state-v2',UKEY='aeas-ui-v2';
+let U={who:null,view:'',lang:'en',sel:[],phone:null,f:{},tlEmp:'E1003',rep:'R-01',teamDate:null,otDate:null};
 try{Object.assign(U,JSON.parse(localStorage.getItem(UKEY)||'{}'));U.sel=[]}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(UKEY,JSON.stringify({...U,sel:[]}))}catch(e){}}
 const me=()=>user(U.who);
@@ -239,16 +252,21 @@ const VIEWS=[
  {id:'users',l:'Users',r:['ADMIN']},
  {id:'health',l:'Integration health',r:['ADMIN','HR']},
  {id:'audit',l:'Audit log',r:['HR','ADMIN']},
- {id:'phone',l:'Worker phone',s:'Phone',r:['SUPERVISOR']},
- {id:'sim',l:'Simulator',s:'Simulator',r:['SUPERVISOR','HR','MANAGER','ADMIN']},
+ {id:'messages',l:'Messages',r:['HR','ADMIN']},
+ {id:'presenter',l:'Presenter',hidden:true,r:['SUPERVISOR','HR','MANAGER','ADMIN']},
 ];
 const ICON={queue:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',console:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',overtime:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3',team:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a3.5 3.5 0 0 1 0 7M22 21c0-3-2-5-4-5.5',timeline:'M6 3v18M6 6h12M6 12h9M6 18h12',cutoff:'M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4',writeback:'M12 16V4M8 8l4-4 4 4M4 20h16',dashboard:'M5 20V11M12 20V4M19 20v-6',reports:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',master:'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',users:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',health:'M3 12h4l3-8 4 16 3-8h4',audit:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',sim:'M7 4l13 8-13 8z',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'};
 const SHORT={queue:'Queue',console:'Exceptions',overtime:'Overtime',team:'Team',timeline:'Timeline',cutoff:'Cut-off',writeback:'Write-back',dashboard:'Dashboard',reports:'Reports',master:'Master',settings:'Settings',users:'Users',health:'Health',audit:'Audit'};
 const allowed=()=>VIEWS.filter(v=>v.r.includes(role()));
+const navViews=()=>allowed().filter(v=>!v.hidden);
+const roleName=r=>({SUPERVISOR:'Supervisor',HR:'HR operator',MANAGER:'Operations manager',ADMIN:'Administrator'})[r];
+const maskM=m=>{const d=String(m||'');return d.length>6?d.slice(0,6)+' ••• '+d.replace(/\D/g,'').slice(-3):d};
+const actorName=id=>user(id)?user(id).name:({job:'System',ingest:'Gate data','BR-20':'Auto-close rule','RULE:BR-20':'Auto-close rule',writeback:'HRIS sync',simulator:'Gate data',WORKER:'Worker (text reply)',SYSTEM:'System'})[id]||(emp(id)?emp(id).name+' (text reply)':id);
 const home=()=>({SUPERVISOR:'queue',HR:'console',MANAGER:'dashboard',ADMIN:'settings'})[role()];
-const toast=(m,ms=3200)=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)};
+const srcName=s=>({DEVICE:'gate',RULE:'auto',WORKER_CLAIM:'worker',SUPERVISOR:'supervisor',HR:'HR'})[s]||s.toLowerCase();
+const toast=(m,ms=3200)=>{const e=$('#toast');e.textContent=clean(m);e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)};
 const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
-const typeChip=x=>`<span class="chip" title="${esc(EXT[x.type].n)}">${esc(x.type)} · ${esc(EXT[x.type].n)}</span>`;
+const typeChip=x=>`<span class="chip" title="${esc(x.type)}">${esc(EXT[x.type].n)}</span>`;
 const stLabel=s=>s.replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());
 const stChip=s=>{const c={RESOLVED:'ok',WRITTEN_BACK:'ok',AUTO_CLOSED:'warn',ESCALATED:'bad',WRITE_BACK_FAILED:'bad',CANCELLED:'',NOTIFIED:'',OPEN:'',WORKER_RESPONDED:'warn',REOPENED:'warn',COMPLETE:'ok',EXCEPTION:'bad',LOCKED:'',ABSENT:'warn',OFF:'',ACCEPTED:'ok',QUEUED:'',RETRY:'warn',FAILED:'bad',APPROVED:'ok',PENDING:'warn',REJECTED:'bad',DELIVERED:'ok',RECEIVED:'ok'}[s]??'';return`<span class="chip ${c}">${esc(stLabel(s))}</span>`};
 function slaChip(x){
@@ -263,22 +281,25 @@ const shiftLbl=r=>r&&r.shift?`${shiftDef(r.shift).name} · ${wdd(dayMs(r.date))}
 const scopeEmps=()=>{const u=me();if(u.role==='SUPERVISOR')return S.emps.filter(e=>team(e.team).sup===u.id);return S.emps};
 const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
 async function copy(text,what){try{await navigator.clipboard.writeText(text);toast((what||'Data')+' copied. Paste it into Excel.')}catch(e){openDlg(`<div class="dh"><h2>Copy ${esc(what||'data')}</h2><button class="x" data-act="close" aria-label="Close">×</button></div><p class="mute">Your browser blocked the clipboard. Select all and copy:</p><textarea id="cpy" style="min-height:300px">${esc(text)}</textarea>`);$('#cpy').select()}}
-function openDlg(h){$('#dlg').innerHTML=h;$('#modal').classList.add('on');const f=$('#dlg').querySelector('input,select,textarea,button.p');if(f)setTimeout(()=>f.focus(),30)}
+function openDlg(h){$('#dlg').innerHTML=clean(h);$('#modal').classList.add('on');const f=$('#dlg').querySelector('input,select,textarea,button.p');if(f)setTimeout(()=>f.focus(),30)}
 function closeDlg(){$('#modal').classList.remove('on');$('#dlg').innerHTML=''}
 function act(fn,okMsg){try{const r=fn();save();render();if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);return r}catch(e){toast(e.message,4500);return null}}
 
 /* ---------- header / nav ---------- */
 function renderTop(){
- const d=new Date(S.now);$('#clk').textContent=`${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${tm(S.now)}`;
- $('#who').innerHTML=S.users.map(u=>`<option value="${u.id}"${u.id===U.who?' selected':''}>${esc(u.name)} — ${esc({SUPERVISOR:'Supervisor',HR:'HR operator',MANAGER:'Ops manager',ADMIN:'Admin'}[u.role])}</option>`).join('');
+ const d=new Date(S.now);$('#clk').textContent=`${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} · ${tm(S.now)}`;
+ document.body.classList.toggle('out',!U.who);
+ if(!U.who){$('#nav').innerHTML='';$('#acct').innerHTML='';return}
+ $('#acct').innerHTML=`<span class="av sm">${esc(ini(me().name))}</span><span class="an"><b>${esc(me().name)}</b><small>${esc(roleName(role()))}</small></span>`;
  const n=role()==='SUPERVISOR'?openFor(U.who).length:Object.values(S.exs).filter(x=>ACTIVE.includes(x.state)).length;
- $('#nav').innerHTML=allowed().map(v=>`<a href="#${v.id}"${v.id===U.view?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[v.id]||ICON.queue}"/></svg><span class="ll">${esc(v.l)}</span><span class="sl">${esc(v.s||SHORT[v.id]||v.l)}</span>${(v.id==='queue'||v.id==='console')&&n?`<span class="n">${n}</span>`:''}</a>`).join('');
+ $('#nav').innerHTML=navViews().map(v=>`<a href="#${v.id}"${v.id===U.view?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[v.id]||ICON.queue}"/></svg><span class="ll">${esc(v.l)}</span><span class="sl">${esc(v.s||SHORT[v.id]||v.l)}</span>${(v.id==='queue'||v.id==='console')&&n?`<span class="n">${n}</span>`:''}</a>`).join('');
 }
 function render(){
+ if(!U.who){renderTop();$('#main').innerHTML=vLogin();return}
  if(!allowed().some(v=>v.id===U.view))U.view=home();
  renderTop();
- const f={queue:vQueue,console:vConsole,overtime:vOT,team:vTeam,timeline:vTimeline,cutoff:vCutoff,writeback:vWB,dashboard:vDash,reports:vReports,master:vMaster,settings:vSettings,users:vUsers,health:vHealth,audit:vAudit,sim:vSim,phone:vPhone}[U.view];
- const y=scrollY;$('#main').innerHTML=f();scrollTo(0,y);
+ const f={queue:vQueue,console:vConsole,overtime:vOT,team:vTeam,timeline:vTimeline,cutoff:vCutoff,writeback:vWB,dashboard:vDash,reports:vReports,master:vMaster,settings:vSettings,users:vUsers,health:vHealth,audit:vAudit,messages:vMessages,presenter:vPresenter}[U.view];
+ const y=scrollY;$('#main').innerHTML=clean(f());scrollTo(0,y);
  const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
 }
 
@@ -319,15 +340,14 @@ function vQueue(){
   <div class="av">${esc(e?ini(e.name):'?')}${bulkable(x)?`<input type="checkbox" data-act="sel" data-id="${x.id}" ${sel?'checked':''} aria-label="Select ${esc(e?e.name:x.emp)}">`:''}</div>
   <div class="ct"><b>${esc(e?e.name:'Unknown ID '+x.emp)}</b><span class="mute">${esc(x.emp)}</span>${typeChip(x)}${slaChip(x)}</div>
   ${cardFacts(x,r)}<div class="acts">${cardActs(x,r)}</div></article>`}).join('')}</div></section>`}).join('');
- const phone=phoneHTML();
- return`<div class="head"><div><h1>${esc(me().name.split(' ')[0])}'s queue</h1><p>${esc(me().scope)}. Tap <b>${t('accept')}</b> when the worker left at the suggested time, or open details to enter another time.</p></div>
+ const hr=new Date(S.now).getUTCHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ return`<div class="head"><div><h1>${greet}, ${esc(me().name.split(' ')[0])}</h1><p>${esc(me().scope)}</p></div>
  <div class="seg" role="radiogroup" aria-label="Language">${[['en','English'],['si','සිංහල'],['ta','தமிழ்']].map(([k,l])=>`<label><input type="radio" name="lang" data-act="lang" value="${k}"${U.lang===k?' checked':''}>${l}</label>`).join('')}</div></div>
  <div class="qwrap"><div>
- <a class="mphone" href="#phone"><span><b>Demo:</b> play the worker and reply to the text message</span><span class="btn s">Worker phone</span></a>
  <div class="sum"><div class="${xs.length?'hot':''}"><b>${xs.length}</b>${t('open')}</div><div class="${od?'hot':''}"><b>${od}</b>${t('overdue')}</div><div><b>${cl}</b>${t('claims')}</div><div><b>${pendingOTFor(me()).length}</b>OT approvals</div></div>
- ${xs.length?q:`<div class="panel empty"><b>${t('clear')}</b>${t('clear2')}<p class="note">Advance the clock to the end of the next shift to see new items arrive.</p></div>`}
+ ${xs.length?q:`<div class="panel empty"><b>${t('clear')}</b>${t('clear2')}</div>`}
  ${U.sel.length?`<div class="bulk"><b>${U.sel.length} ${t('sel')}</b><button class="btn s" data-act="selnone" style="background:transparent;color:#fff;border-color:#666">Clear</button><button class="btn s p" data-act="bulk">${t('bulk')}</button></div>`:''}
- </div><aside>${phone}</aside></div>`;
+ </div></div>`;
 }
 function pendingOTFor(u){return S.ots.filter(o=>o.status==='PENDING'&&o.at<=S.now&&(u.role==='SUPERVISOR'?(team(emp(o.emp).team).sup===u.id&&o.level==='SUPERVISOR'||team(emp(o.emp).team).sup===u.id&&o.level==='MANAGER'&&!o.supOk):u.role!=='ADMIN'))}
 
@@ -356,10 +376,10 @@ function phoneHTML(){
 function exTimeline(x){
  const r=S.recs[x.rec],ev=[];
  if(r){for(const p of S.punches.filter(p=>p.rec===r.id||(r.punches.includes(p.n)))){ev.push([p.t,`Punch ${p.dir||''} at ${esc(p.dev)}${p.dup?' <span class="pill">duplicate</span>':''}${p.recv-p.t>15*MIN?` <span class="pill">arrived ${tm(p.recv)}</span>`:''}`,1])}
-  ev.push([r.s,`Shift starts${r.inferred?' (inferred, BR-03)':''}`]);ev.push([r.e,'Shift ends']);
+  ev.push([r.s,`Shift starts${r.inferred?' (shift worked out from punches)':''}`]);ev.push([r.e,'Shift ends']);
   const o=otFor(r.emp,r.date,r.shift);if(o)ev.push([o.end,`Approved OT ends (${esc(o.id)})`]);}
  for(const m of S.msgs.filter(m=>m.ex===x.id))ev.push([m.dir==='IN'?m.at:m.at,`${m.dir==='IN'?'Worker replied':'Message to worker'} (${esc(m.ch)}): “${esc(m.body.length>90?m.body.slice(0,90)+'…':m.body)}”`]);
- for(const[ts,st,who]of x.hist)ev.push([ts,`State → <b>${esc(stLabel(st))}</b> by ${esc(user(who)?user(who).name:who)}`]);
+ for(const[ts,st,who]of x.hist)ev.push([ts,`${esc(stLabel(st))} · ${esc(actorName(who))}`]);
  ev.sort((a,b)=>a[0]-b[0]);
  return`<ul class="tl">${ev.map(e=>`<li class="${e[2]?'k':''}"><time>${dt(e[0])}</time>${e[1]}</li>`).join('')}</ul>`;
 }
@@ -389,13 +409,13 @@ function openEx(id){
   <label class="f">Reassign to<select id="h-to">${S.users.filter(u=>u.role==='SUPERVISOR'||u.role==='HR').map(u=>`<option value="${u.id}"${u.id===x.owner?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
   <label class="f">HR reason (required)<input type="text" id="h-reason" autocomplete="off"></label></div>
   <div class="row" style="margin-top:10px"><button class="btn s" data-act="reassign" data-id="${x.id}">Reassign</button>${!active&&x.state!=='CANCELLED'?`<button class="btn s" data-act="reopen" data-id="${x.id}">Reopen</button>`:''}</div></details>`:'';
- openDlg(`<div class="dh"><div><h2>${esc(e?e.name:'Unknown ID '+x.emp)} <span class="mute" style="font-weight:500">${esc(x.emp)}</span></h2><p class="mute">${e?esc('Team '+team(e.team).name+' · '+e.mobile+' · '+(e.otEligible?'OT-eligible':'Not OT-eligible')):''}</p></div><button class="x" data-act="close" aria-label="Close">×</button></div>
+ openDlg(`<div class="dh"><div><h2>${esc(e?e.name:'Unknown ID '+x.emp)} <span class="mute" style="font-weight:500">${esc(x.emp)}</span></h2><p class="mute">${e?esc('Team '+team(e.team).name+' · '+maskM(e.mobile)+' · '+(e.otEligible?'OT-eligible':'Not OT-eligible')):''}</p></div><button class="x" data-act="close" aria-label="Close">×</button></div>
  <div class="row" style="margin-bottom:12px">${typeChip(x)}${slaChip(x)}<span class="chip">${esc(x.id)}</span><span class="chip">Owner: ${esc(user(x.owner).name)}</span></div>
- <p><b>${esc(shiftLbl(r))}</b>${r?` · in ${tm(r.in)} (${esc(r.inSrc||'—')}) · out ${tm(r.out)} (${esc(r.outSrc||'—')})`:''}</p>
+ <p><b>${esc(shiftLbl(r))}</b>${r?` · in ${tm(r.in)}${r.inSrc?' ('+esc(srcName(r.inSrc))+')':''} · out ${tm(r.out)}${r.outSrc?' ('+esc(srcName(r.outSrc))+')':''}`:''}</p>
  ${x.claim?`<p>Worker claims they left at <b>${dt(x.claim)}</b>${c?` · OT request ${esc(c.id)} ${stChip(c.status)}`:''}</p>`:''}
  ${x.note?`<p class="mute">${esc(x.note)}</p>`:''}
  <div class="grid g2" style="margin:14px 0">${exTimeline(x)}<div>
- ${form?`<form data-form="resolve" data-id="${x.id}"><div class="grid g2">${form}</div><p class="err" id="f-err"></p><div class="row"><button class="btn p">${active?'Save and resolve':'Override (HR)'}</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`:`<p>Closed: ${esc(stLabel(x.state))}${x.by?' by '+esc(user(x.by)?user(x.by).name:x.by):''}${x.reason?' · '+esc(x.reason):''}</p>`}
+ ${form?`<form data-form="resolve" data-id="${x.id}"><div class="grid g2">${form}</div><p class="err" id="f-err"></p><div class="row"><button class="btn p">${active?'Save and resolve':'Override (HR)'}</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`:`<p>Closed: ${esc(stLabel(x.state))}${x.by?' by '+esc(actorName(x.by)):''}${x.reason?' · '+esc(x.reason):''}</p>`}
  ${hrTools}</div></div>`);
 }
 function submitResolve(id){
@@ -431,7 +451,7 @@ function vConsole(){
  const sel=(id,opts,v)=>`<select id="${id}" data-act="filt">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===(v||'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
  const dates=[...new Set(Object.values(S.recs).map(r=>r.date))].sort();
  const allOpen=Object.values(S.exs).filter(x=>ACTIVE.includes(x.state));
- return`<div class="head"><div><h1>Exception console</h1><p>Every exception across warehouses. Click a row to see its punches, messages and history, override it, or reassign it.</p></div>
+ return`<div class="head"><div><h1>Exception console</h1><p>Every exception across warehouses. Select a row to see its punches, messages and history, override it, or reassign it.</p></div>
  <div class="row"><button class="btn" data-act="csvc">Copy as CSV</button></div></div>
  <div class="sum"><div class="hot"><b>${allOpen.length}</b>Open</div><div class="${allOpen.filter(x=>x.sla<S.now).length?'hot':''}"><b>${allOpen.filter(x=>x.sla<S.now).length}</b>SLA breached</div><div><b>${allOpen.filter(x=>x.state==='ESCALATED').length}</b>Escalated</div><div><b>${Object.values(S.exs).filter(x=>x.by==='RULE:BR-20').length}</b>Auto-closed</div><div><b>${Object.values(S.wb).filter(j=>j.status==='FAILED').length}</b>Write-back failed</div></div>
  <div class="panel" style="margin-bottom:14px"><div class="grid g4">
@@ -446,7 +466,7 @@ function vConsole(){
  </div></div>
  <p class="mute">${xs.length} exception${xs.length===1?'':'s'}</p>
  <div class="tw"><table class="stack"><thead><tr><th>ID</th><th>Worker</th><th>Shift</th><th>Type</th><th>State / SLA</th><th>Owner</th><th>Detected</th><th>Final</th></tr></thead><tbody>
- ${xs.slice(0,300).map(x=>{const e=emp(x.emp),r=S.recs[x.rec];return`<tr class="click" data-act="open" data-id="${x.id}"><td>${esc(x.id)}</td><td><b>${esc(e?e.name:'Unknown')}</b><br><small>${esc(x.emp)}</small></td><td>${r?esc((r.shift?shiftDef(r.shift).name:'Unrostered')+' '+dds(r.date)):'—'}</td><td>${esc(x.type)} ${esc(EXT[x.type].n)}</td><td>${slaChip(x)}</td><td>${esc(user(x.owner).name)}</td><td>${dt(x.detected)}</td><td>${x.resolved?tm(x.resolved):''}${x.reason?'<br><small>'+esc(x.reason)+'</small>':''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No exceptions match these filters.</td></tr>'}
+ ${xs.slice(0,300).map(x=>{const e=emp(x.emp),r=S.recs[x.rec];return`<tr class="click" data-act="open" data-id="${x.id}"><td>${esc(x.id)}</td><td><b>${esc(e?e.name:'Unknown')}</b><br><small>${esc(x.emp)}</small></td><td>${r?esc((r.shift?shiftDef(r.shift).name:'Unrostered')+' '+dds(r.date)):'—'}</td><td>${esc(EXT[x.type].n)}</td><td>${slaChip(x)}</td><td>${esc(user(x.owner).name)}</td><td>${dt(x.detected)}</td><td>${x.resolved?tm(x.resolved):''}${x.reason?'<br><small>'+esc(x.reason)+'</small>':''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No exceptions match these filters.</td></tr>'}
  </tbody></table></div>`;
 }
 
@@ -498,16 +518,16 @@ function vTimeline(){
  const ev=[];
  for(const p of(IX.p[e.no]||[]).filter(p=>p.recv<=S.now))ev.push([p.t,'Punch',`${p.dir||'no direction'} at ${esc(p.dev)}${p.dup?' · duplicate (BR-05)':''}${p.recv-p.t>15*MIN?' · arrived late at '+dt(p.recv):''}`]);
  for(const r of Object.values(S.recs).filter(r=>r.emp===e.no&&!r.void&&r.s<=S.now))ev.push([r.s,'Record',`${esc(shiftLbl(r))} · in ${tm(r.in)} · out ${tm(r.out)} · ${esc(stLabel(recStatus(r)))}${r.ot?' · OT '+dur(r.ot):''} <button class="btn s" data-act="adj" data-id="${esc(r.id)}">${r.locked?'Adjust':'Edit'}</button>`]);
- for(const x of Object.values(S.exs).filter(x=>x.emp===e.no))ev.push([x.detected,'Exception',`<a href="#" data-act="open" data-id="${x.id}">${esc(x.id)}</a> ${esc(x.type)} ${esc(EXT[x.type].n)} · ${esc(stLabel(x.state))}`]);
+ for(const x of Object.values(S.exs).filter(x=>x.emp===e.no))ev.push([x.detected,'Exception',`<a href="#" data-act="open" data-id="${x.id}">${esc(x.id)}</a> ${esc(EXT[x.type].n)} · ${esc(stLabel(x.state))}`]);
  for(const m of S.msgs.filter(m=>m.emp===e.no))ev.push([m.at,m.dir==='IN'?'Reply':'Message',`${esc(m.ch)}: “${esc(m.body)}”`]);
  for(const o of S.ots.filter(o=>o.emp===e.no&&o.at<=S.now))ev.push([o.at,'Overtime',`${esc(o.id)} until ${dt(o.end)} · ${esc(stLabel(o.status))}`]);
  const ids=new Set([...Object.values(S.recs).filter(r=>r.emp===e.no).map(r=>r.id),...Object.values(S.exs).filter(x=>x.emp===e.no).map(x=>x.id)]);
- for(const a of S.audit.filter(a=>ids.has(a.eid)&&a.entity!=='attendance_exception'||(ids.has(a.eid)&&a.action!=='state')))ev.push([a.at,'Audit',`${esc(a.action)} ${esc(a.field)} ${a.old?esc(a.old)+' → ':''}${esc(a.nw)} · ${esc(a.atype==='USER'||user(a.actor)?(user(a.actor)||{name:a.actor}).name:a.actor)}${a.reason?' · '+esc(a.reason):''}`]);
+ for(const a of S.audit.filter(a=>ids.has(a.eid)&&a.entity!=='attendance_exception'||(ids.has(a.eid)&&a.action!=='state')))ev.push([a.at,'Audit',`${esc(a.action)} ${esc(a.field)} ${a.old?esc(a.old)+' → ':''}${esc(a.nw)} · ${esc(a.atype==='USER'||user(a.actor)?actorName(a.actor):a.actor)}${a.reason?' · '+esc(a.reason):''}`]);
  ev.sort((a,b)=>b[0]-a[0]);
  const adjs=S.adj.filter(a=>a.rec.startsWith(e.no+'|'));
  return`<div class="head"><div><h1>Worker timeline</h1><p>Raw punches, records, exceptions, messages, overtime and audit entries for one worker (FR-905).</p></div>
  <label class="f">Worker<select id="tlEmp" data-act="tlemp">${S.emps.map(x=>`<option value="${x.no}"${x.no===e.no?' selected':''}>${esc(x.name)} · ${esc(x.no)}</option>`).join('')}</select></label></div>
- <div class="panel" style="margin-bottom:14px"><div class="row"><div class="av" style="grid-row:auto">${esc(ini(e.name))}</div><div><h2>${esc(e.name)}</h2><p class="mute">${esc(e.no)} · Team ${esc(team(e.team).name)} · ${esc(S.warehouses.find(w=>w.code===e.wh).name)} · ${esc(e.mobile)} · ${esc({en:'English',si:'Sinhala',ta:'Tamil'}[e.lang])} by ${esc(e.channel==='WHATSAPP'?'WhatsApp':'SMS')}</p></div></div>
+ <div class="panel" style="margin-bottom:14px"><div class="row"><div class="av" style="grid-row:auto">${esc(ini(e.name))}</div><div><h2>${esc(e.name)}</h2><p class="mute">${esc(e.no)} · Team ${esc(team(e.team).name)} · ${esc(S.warehouses.find(w=>w.code===e.wh).name)} · ${esc(maskM(e.mobile))} · ${esc({en:'English',si:'Sinhala',ta:'Tamil'}[e.lang])} by ${esc(e.channel==='WHATSAPP'?'WhatsApp':'SMS')}</p></div></div>
  ${adjs.length?`<p><b>Adjustments carried forward:</b> ${adjs.map(a=>esc(`${a.id} ${a.field} → ${dt(a.val)} into ${a.into} (${a.reason})`)).join('; ')}</p>`:''}</div>
  <div class="tw"><table class="stack"><thead><tr><th>When</th><th>Event</th><th>Detail</th></tr></thead><tbody>${ev.slice(0,250).map(v=>`<tr><td style="white-space:nowrap">${dt(v[0])}</td><td>${esc(v[1])}</td><td>${v[2]}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -527,7 +547,7 @@ function vCutoff(){
  return`<section class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h2>Pay period ${esc(p.id)}</h2><p class="mute">${esc(dds(p.start))} – ${esc(dds(p.end))} · cut-off ${esc(dt(p.cutoff))} ${hrs>0?'· in '+Math.round(hrs)+' h':''}</p></div>${stChip(p.status)}</div>
  <div class="grid g4" style="margin:16px 0"><div class="kpi"><b>${R.recs.length}</b><span>Records so far</span></div><div class="kpi"><b>${R.complete}</b><span>Complete</span></div><div class="kpi ${R.open.length?'hot':''}"><b>${R.open.length}</b><span>Open exceptions</span></div><div class="kpi ${R.blocking.length?'hot':''}"><b>${R.blocking.length}</b><span>Blocking (need a person)</span></div><div class="kpi ${R.failed.length?'hot':''}"><b>${R.failed.length}</b><span>Write-back failures</span></div></div>
  ${R.open.length?`<h3>Open items by supervisor</h3><div class="bars" style="margin:10px 0 16px">${Object.entries(bySup).map(([o,v])=>`<div class="bar"><span>${esc(user(o).name)}</span><i style="width:${v.length/mx*100}%"></i><span>${v.length}</span></div>`).join('')}</div>`:''}
- ${R.blocking.length?`<details><summary>${R.blocking.length} blocking items</summary><ul>${R.blocking.map(x=>`<li><a href="#" data-act="open" data-id="${x.id}">${esc(x.id)}</a> ${esc(x.type)} ${esc(EXT[x.type].n)} · ${esc(emp(x.emp)?emp(x.emp).name:x.emp)} · ${esc(user(x.owner).name)}</li>`).join('')}</ul></details>`:''}
+ ${R.blocking.length?`<details><summary>${R.blocking.length} blocking items</summary><ul>${R.blocking.map(x=>`<li><a href="#" data-act="open" data-id="${x.id}">${esc(x.id)}</a> ${esc(EXT[x.type].n)} · ${esc(emp(x.emp)?emp(x.emp).name:x.emp)} · ${esc(user(x.owner).name)}</li>`).join('')}</ul></details>`:''}
  <div class="row" style="margin-top:12px">${p.status==='LOCKED'?`<span>Locked ${esc(dt(p.lockedAt))} by ${esc(user(p.lockedBy).name)}.</span>`:`<button class="btn p" data-act="lock" data-id="${p.id}">Lock period ${esc(p.id)}</button><span class="mute">${R.autoClosable.length} missing checkouts will be auto-closed at shift end.</span>`}</div></section>`}).join('')}`;
 }
 
@@ -535,11 +555,11 @@ function vCutoff(){
 function vWB(){
  const js=Object.values(S.wb).sort((a,b)=>(b.last||b.created)-(a.last||a.created));
  const c=s=>js.filter(j=>j.status===s).length;
- return`<div class="head"><div><h1>HRIS write-back</h1><p>Resolved and auto-closed records go to the HRIS through the configured adapter (mock REST adapter here). Keyed by AEAS record ID, so a resend never duplicates (FR-1002).</p></div>
- <div class="row"><span class="chip ${S.hrisUp?'ok':'bad'}"><span class="dot"></span>HRIS ${S.hrisUp?'online':'offline'}</span><button class="btn" data-act="hris">${S.hrisUp?'Simulate HRIS outage':'Bring HRIS back'}</button><button class="btn p" data-act="retry"${c('FAILED')?'':' disabled'}>Retry ${c('FAILED')} failed</button></div></div>
+ return`<div class="head"><div><h1>HRIS write-back</h1><p>Corrected attendance is sent to the HRIS automatically. Each record is sent once; a resend never creates a duplicate.</p></div>
+ <div class="row"><span class="chip ${S.hrisUp?'ok':'bad'}"><span class="dot"></span>HRIS ${S.hrisUp?'connected':'not reachable'}</span><button class="btn p" data-act="retry"${c('FAILED')?'':' disabled'}>Retry ${c('FAILED')} failed</button></div></div>
  <div class="sum"><div><b>${c('ACCEPTED')}</b>Accepted</div><div><b>${c('QUEUED')}</b>Queued</div><div class="${c('RETRY')?'hot':''}"><b>${c('RETRY')}</b>Retrying</div><div class="${c('FAILED')?'hot':''}"><b>${c('FAILED')}</b>Failed</div></div>
  <div class="tw"><table class="stack"><thead><tr><th>Job</th><th>Worker</th><th>Shift</th><th>Payload</th><th>Status</th><th class="num">Tries</th><th>HRIS ref / error</th></tr></thead><tbody>
- ${js.slice(0,200).map(j=>{const p=j.payload;return`<tr><td>${esc(j.id)}</td><td>${esc(emp(p.employee_id).name)}</td><td>${esc((p.shift_code||'')+' '+dds(p.shift_date))}</td><td><small>in ${esc(p.check_in?p.check_in.slice(-5):'—')} · out ${esc(p.checkout?p.checkout.slice(-5):'—')} · OT ${esc(p.ot_minutes||0)} min · ${esc(p.source||'')}</small></td><td>${stChip(j.status)}</td><td class="num">${j.attempts}</td><td><small>${esc(j.ref||'')}${j.err?' '+esc(j.err)+(j.status==='RETRY'?' · next '+tm(j.next):''):''}</small></td></tr>`}).join('')}
+ ${js.slice(0,200).map(j=>{const p=j.payload;return`<tr><td>${esc(j.id)}</td><td>${esc(emp(p.employee_id).name)}</td><td>${esc((p.shift_code||'')+' '+dds(p.shift_date))}</td><td><small>in ${esc(p.check_in?p.check_in.slice(-5):'—')} · out ${esc(p.checkout?p.checkout.slice(-5):'—')} · OT ${esc(p.ot_minutes||0)} min · ${esc(srcName(p.source||''))}</small></td><td>${stChip(j.status)}</td><td class="num">${j.attempts}</td><td><small>${esc(j.ref||'')}${j.err?' '+esc(j.err)+(j.status==='RETRY'?' · next '+tm(j.next):''):''}</small></td></tr>`}).join('')}
  </tbody></table></div>
  ${js[0]?`<details style="margin-top:14px"><summary>Example payload (FR-1001)</summary><pre class="panel"><code>${esc(JSON.stringify(js[0].payload,null,2))}</code></pre></details>`:''}`;
 }
@@ -566,15 +586,15 @@ function vDash(){
  const top={};for(const x of xs)if(x.type==='EX-01'&&x.state!=='CANCELLED')top[x.emp]=(top[x.emp]||0)+1;const topL=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,10);
  const otPlan=S.ots.filter(o=>o.status==='APPROVED'&&sc.has(o.emp)&&dates.includes(o.date)).reduce((a,o)=>a+(o.end-o.start)/HR,0),otAct=recs.filter(r=>dates.includes(r.date)).reduce((a,r)=>a+r.ot,0)/60;
  const mxR=Math.max(1,...rate.map(r=>r.p));
- return`<div class="head"><div><h1>${mt?`${(mt/Math.max(1,tot)*100).toFixed(1)}% of shifts had a missed checkout this week`:'No missed checkouts this week'}</h1><p>${sup?esc(me().scope):'All warehouses'} · shift dates ${esc(dds(dates[0]))} – ${esc(dds(dates[dates.length-1]))}. Operations (D-01) and management trend (D-02).</p></div></div>
+ return`<div class="head"><div><h1>${mt?`${(mt/Math.max(1,tot)*100).toFixed(1)}% of shifts had a missed checkout this week`:'No missed checkouts this week'}</h1><p>${sup?esc(me().scope):'All warehouses'} · shift dates ${esc(dds(dates[0]))} – ${esc(dds(dates[dates.length-1]))}. </p></div></div>
  <div class="grid g4" style="margin-bottom:18px">
  <div class="panel kpi ${open.length?'hot':''}"><b>${open.length}</b><span>Open now · ${open.filter(x=>x.sla<S.now).length} past SLA</span></div>
  <div class="panel kpi"><b>${med!=null?dur(med):'—'}</b><span>Median time to resolve · p90 ${p90!=null?dur(p90):'—'}</span></div>
  <div class="panel kpi"><b>${Math.round(src.w/st*100)}%</b><span>Missing checkouts closed by the worker's own reply</span></div>
- <div class="panel kpi"><b>${saved.toFixed(1)} h</b><span>HR time saved (est. ${cfg('baseline.hr_minutes_per_correction')} min per correction, baseline TBC)</span></div>
+ <div class="panel kpi"><b>${saved.toFixed(1)} h</b><span>HR time saved this week (est. ${cfg('baseline.hr_minutes_per_correction')} min per manual correction)</span></div>
  </div>
  <div class="grid g2">
- <section class="panel"><h3>Missed-checkout rate by shift date</h3><div class="bars">${rate.map(r=>`<div class="bar"><span>${esc(wdd(dayMs(r.d)))}</span><i style="width:${r.p/mxR*100}%"></i><span>${r.p.toFixed(1)}% · ${r.m}/${r.n}</span></div>`).join('')}</div><p class="note">EX-01 count ÷ records with a check-in (Section 8.3).</p></section>
+ <section class="panel"><h3>Missed-checkout rate by shift date</h3><div class="bars">${rate.map(r=>`<div class="bar"><span>${esc(wdd(dayMs(r.d)))}</span><i style="width:${r.p/mxR*100}%"></i><span>${r.p.toFixed(1)}% · ${r.m}/${r.n}</span></div>`).join('')}</div><p class="note">Missing checkouts ÷ shifts with a check-in.</p></section>
  <section class="panel"><h3>How missing checkouts were closed</h3><div class="stack3">${[[src.w,'var(--ok)'],[src.s,'var(--ink)'],[src.h,'var(--warn)'],[src.r,'var(--brick)']].map(([n,c])=>n?`<i style="width:${n/st*100}%;background:${c}"></i>`:'').join('')}</div>
  <div class="legend"><span style="--c:var(--ok)">Worker reply ${src.w}</span><span style="--c:var(--ink)">Supervisor ${src.s}</span><span style="--c:var(--warn)">HR / manager ${src.h}</span><span style="--c:var(--brick)">Auto-close rule ${src.r}</span></div>
  <h3 style="margin-top:20px">Current shift</h3>${cur?`<p><span class="big">${inn}</span><span class="mute"> of ${ros.length} rostered checked in · ${esc(cur.s.name)} ${esc(dds(cur.date))}</span></p>`:'<p class="mute">Between shifts.</p>'}</section>
@@ -588,18 +608,18 @@ function vDash(){
 
 /* ---------- reports ---------- */
 const REPS={
- 'R-01':['Daily exception register',()=>[['ID','Employee','Name','Shift date','Shift','Type','State','Detected','Final time','Resolved by','Reason'],...Object.values(S.exs).map(x=>{const r=S.recs[x.rec];return[x.id,x.emp,emp(x.emp)?emp(x.emp).name:'',r?r.date:'',r?r.shift:'',x.type,x.state,dt(x.detected),x.resolved?dt(x.resolved):'',x.by?(user(x.by)?user(x.by).name:x.by):'',x.reason]})]],
+ 'R-01':['Daily exception register',()=>[['ID','Employee','Name','Shift date','Shift','Type','State','Detected','Final time','Resolved by','Reason'],...Object.values(S.exs).map(x=>{const r=S.recs[x.rec];return[x.id,x.emp,emp(x.emp)?emp(x.emp).name:'',r?r.date:'',r?r.shift:'',x.type,x.state,dt(x.detected),x.resolved?dt(x.resolved):'',x.by?actorName(x.by):'',x.reason]})]],
  'R-02':['Auto-closed records',()=>[['ID','Employee','Name','Shift date','Shift','Set checkout','Why'],...Object.values(S.exs).filter(x=>x.by==='RULE:BR-20').map(x=>{const r=S.recs[x.rec];return[x.id,x.emp,emp(x.emp).name,r.date,r.shift,dt(x.resolved),x.note]})]],
  'R-03':['Repeat offenders',()=>{const c={};for(const x of Object.values(S.exs))if(x.type==='EX-01'&&x.state!=='CANCELLED')c[x.emp]=(c[x.emp]||0)+1;return[['Employee','Name','Team','Missed checkouts'],...Object.entries(c).filter(([,n])=>n>=cfg('repeat_miss.threshold')).sort((a,b)=>b[1]-a[1]).map(([no,n])=>[no,emp(no).name,team(emp(no).team).name,n])]}],
  'R-04':['Supervisor performance',()=>[['Supervisor','Items','Closed by supervisor','Median resolve','SLA breaches'],...S.users.filter(u=>u.role==='SUPERVISOR').map(u=>{const xs=Object.values(S.exs).filter(x=>x.owner===u.id);const mine=xs.filter(x=>x.by===u.id).map(x=>(x.closed-x.detected)/MIN).sort((a,b)=>a-b);return[u.name,xs.length,mine.length,mine.length?dur(mine[Math.floor(mine.length/2)]):'',xs.filter(x=>x.esc>0).length]})]],
  'R-05':['OT report',()=>[['ID','Employee','Name','Shift date','Shift','Approved until','Planned OT min','Actual OT min','Status','Approved by'],...S.ots.filter(o=>o.at<=S.now).map(o=>{const r=S.recs[recId(o.emp,o.date,o.shift)];return[o.id,o.emp,emp(o.emp).name,o.date,o.shift,dt(o.end),Math.round((o.end-o.start)/MIN),r?r.ot:'',o.status,o.appr?(user(o.appr)||{}).name:'']})]],
  'R-06':['Attendance summary',()=>{const m={};for(const r of Object.values(S.recs))if(!r.void&&r.s<=S.now){const a=m[r.emp]=m[r.emp]||[0,0,0,0];a[0]++;a[1]+=r.worked||0;a[2]+=r.ot;if(r.mark==='ABSENT')a[3]++}return[['Employee','Name','Records','Worked min','OT min','Absences'],...Object.entries(m).map(([no,a])=>[no,emp(no).name,a[0],Math.round(a[1]),a[2],a[3]])]}],
  'R-07':['Write-back reconciliation',()=>[['Record','Employee','Status','AEAS checkout','Sent checkout','HRIS ref','Difference'],...Object.values(S.wb).map(j=>{const r=S.recs[j.rec];const cur=r.out?dt(r.out):null;return[j.rec,r.emp,j.status,cur||'',j.payload.checkout||'',j.ref||'',j.status==='ACCEPTED'&&cur===j.payload.checkout?'':'Not in HRIS yet']})]],
- 'R-08':['Audit trail extract',()=>[['When','Actor','Channel','Entity','ID','Action','Field','Old','New','Reason'],...S.audit.slice(-500).reverse().map(a=>[dt(a.at),(user(a.actor)||{name:a.actor}).name,a.ch,a.entity,a.eid,a.action,a.field,a.old,a.nw,a.reason])]],
+ 'R-08':['Audit trail extract',()=>[['When','Actor','Channel','Entity','ID','Action','Field','Old','New','Reason'],...S.audit.slice(-500).reverse().map(a=>[dt(a.at),actorName(a.actor),a.ch,a.entity,a.eid,a.action,a.field,a.old,a.nw,a.reason])]],
 };
 function vReports(){
  const[n,f]=REPS[U.rep],rows=f();
- return`<div class="head"><div><h1>Reports</h1><p>R-01 to R-08 (Section 8.2). Copy any report as CSV for Excel.</p></div><div class="row"><select id="rep" data-act="rep" aria-label="Report">${Object.entries(REPS).map(([k,v])=>`<option value="${k}"${k===U.rep?' selected':''}>${k} ${esc(v[0])}</option>`).join('')}</select><button class="btn p" data-act="csvr">Copy as CSV</button></div></div>
+ return`<div class="head"><div><h1>Reports</h1><p>Copy any report as CSV to open it in Excel.</p></div><div class="row"><select id="rep" data-act="rep" aria-label="Report">${Object.entries(REPS).map(([k,v])=>`<option value="${k}"${k===U.rep?' selected':''}>${k} ${esc(v[0])}</option>`).join('')}</select><button class="btn p" data-act="csvr">Copy as CSV</button></div></div>
  <p class="mute">${rows.length-1} rows${rows.length>201?' · first 200 shown':''}</p>
  <div class="tw"><table><thead><tr>${rows[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1,201).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -619,71 +639,87 @@ function vSettings(){
 }
 function vMaster(){
  return`<div class="head"><div><h1>Master data</h1><p>Employees sync daily from the HRIS; only AEAS fields (language, channel) are editable here (FR-202).</p></div></div>
- <div class="grid g2" style="align-items:start"><section class="panel"><h3>Shift definitions</h3><table><thead><tr><th>Code</th><th>Start</th><th>End</th><th class="num">Break</th></tr></thead><tbody>${S.shifts.map(s=>`<tr><td><b>${esc(s.code)}</b>${s.end<s.start?' <span class="pill">crosses midnight</span>':''}</td><td>${tm(s.start*MIN)}</td><td>${tm(s.end*MIN)}</td><td class="num">${s.brk} min</td></tr>`).join('')}</tbody></table><p class="note">Times are TBC with UltraTech (A-06). Changes would be versioned with an effective-from date (FR-204).</p>
+ <div class="grid g2" style="align-items:start"><section class="panel"><h3>Shift definitions</h3><table><thead><tr><th>Code</th><th>Start</th><th>End</th><th class="num">Break</th></tr></thead><tbody>${S.shifts.map(s=>`<tr><td><b>${esc(s.code)}</b>${s.end<s.start?' <span class="pill">crosses midnight</span>':''}</td><td>${tm(s.start*MIN)}</td><td>${tm(s.end*MIN)}</td><td class="num">${s.brk} min</td></tr>`).join('')}</tbody></table><p class="note">Shift changes take effect from a chosen date; past records keep their original shift times.</p>
  <h3 style="margin-top:18px">Devices</h3><table><thead><tr><th>Device</th><th>Gate</th><th>Direction</th></tr></thead><tbody>${S.devices.map(d=>`<tr><td>${esc(d.code)}</td><td>${esc(d.gate)}</td><td>${esc(d.dir||'Not recorded')}</td></tr>`).join('')}</tbody></table></section>
  <section class="panel"><h3>Roster upload</h3><p class="mute">Paste CSV rows: employee ID, shift date, shift code. Rows are checked before anything is saved (FR-206).</p>
  <textarea id="rosterCsv" placeholder="E1001,2026-12-17,MORNING">${esc(U.rcsv||'E1001,2026-12-17,MORNING\nE1002,2026-12-17,EVENING\nE1077,2026-12-17,NIGHT\nE1003,2026-12-17,LATE\nE1001,2026-12-17,MORNING')}</textarea>
  <div class="row" style="margin-top:8px"><button class="btn" data-act="rval">Validate</button><button class="btn p" data-act="rimp"${U.rok?'':' disabled'}>Import ${U.rok?U.rok.length+' rows':''}</button></div><div id="rres">${U.rres||''}</div></section></div>
  <h2 style="margin:26px 0 10px">Employees</h2><div class="tw"><table class="stack"><thead><tr><th>ID</th><th>Name</th><th>Team</th><th>Mobile</th><th>Language</th><th>Channel</th><th>OT</th></tr></thead><tbody>
- ${S.emps.map(e=>`<tr><td>${esc(e.no)}</td><td>${esc(e.name)}</td><td>${esc(team(e.team).name)}</td><td>${esc(e.mobile)}</td><td><select data-act="elang" data-k="${e.no}" aria-label="Language">${[['en','English'],['si','Sinhala'],['ta','Tamil']].map(([k,l])=>`<option value="${k}"${e.lang===k?' selected':''}>${l}</option>`).join('')}</select></td><td><select data-act="ech" data-k="${e.no}" aria-label="Channel">${['SMS','WHATSAPP'].map(k=>`<option${e.channel===k?' selected':''}>${k}</option>`).join('')}</select></td><td>${e.otEligible?'Eligible':'No'}</td></tr>`).join('')}</tbody></table></div>`;
+ ${S.emps.map(e=>`<tr><td>${esc(e.no)}</td><td>${esc(e.name)}</td><td>${esc(team(e.team).name)}</td><td>${esc(maskM(e.mobile))}</td><td><select data-act="elang" data-k="${e.no}" aria-label="Language">${[['en','English'],['si','Sinhala'],['ta','Tamil']].map(([k,l])=>`<option value="${k}"${e.lang===k?' selected':''}>${l}</option>`).join('')}</select></td><td><select data-act="ech" data-k="${e.no}" aria-label="Channel">${['SMS','WHATSAPP'].map(k=>`<option${e.channel===k?' selected':''}>${k}</option>`).join('')}</select></td><td>${e.otEligible?'Eligible':'No'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function vUsers(){
- return`<div class="head"><div><h1>Users and roles</h1><p>Access is scoped by role, warehouse and team, and checked on every action (FR-102, NFR-S3). Use “View as” at the top to try each role.</p></div></div>
- <div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Scope</th><th>Login</th><th>Open items</th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(stLabel(u.role))}</td><td>${esc(u.scope)}</td><td>${u.role==='SUPERVISOR'?'Mobile + one-time PIN':'Email + password'}<br><small>${esc(u.mobile||u.email)}</small></td><td>${openFor(u.id).length}</td></tr>`).join('')}</tbody></table></div>`;
+ return`<div class="head"><div><h1>Users and roles</h1><p>Each person sees only their own warehouse and team.</p></div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Scope</th><th>Login</th><th>Open items</th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(stLabel(u.role))}</td><td>${esc(u.scope)}</td><td>${u.role==='SUPERVISOR'?'Mobile + one-time code':'Username + password'}<br><small>${esc(u.role==='SUPERVISOR'?u.mobile:u.login)}</small></td><td>${openFor(u.id).length}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function vHealth(){
  const bounds=[];for(let d=-1;d<=0;d++)for(const s of S.shifts){const i=inst(dstr(S.now+d*DAY),s.code);bounds.push(i.s,i.e)}
  const rows=S.devices.map(d=>{const ps=S.punches.filter(p=>p.dev===d.code&&p.recv<=S.now);const last=ps.length?Math.max(...ps.map(p=>p.t)):null;const silent=bounds.some(b=>b>(last||0)+30*MIN&&b<S.now-cfg('ingest.silence_alert_minutes')*MIN+30*MIN&&b>S.now-12*HR);return{d,last,silent,n24:ps.filter(p=>p.t>S.now-DAY).length}});
  return`<div class="head"><div><h1>Integration health</h1><p>Last data per source, background jobs and message gateways (FR-304, NFR-A3).</p></div></div>
  <div class="grid g2" style="align-items:start"><section class="panel"><h3>Sources and devices</h3><table><thead><tr><th>Source</th><th>Last punch</th><th class="num">24 h</th><th>Status</th></tr></thead><tbody>
- <tr><td><b>HRIS adapter</b><br><small>Mock REST</small></td><td>${dt(S.jobs.ingest)}</td><td></td><td><button class="btn s" data-act="hris">${S.hrisUp?'Online':'Offline'}</button></td></tr>
+ <tr><td><b>HRIS</b><br><small>REST API</small></td><td>${dt(S.jobs.ingest)}</td><td></td><td>${S.hrisUp?'<span class="chip ok">Connected</span>':'<span class="chip bad">Not reachable</span>'}</td></tr>
  ${rows.map(r=>`<tr><td>${esc(r.d.code)}<br><small>${esc(r.d.gate)}</small></td><td>${dt(r.last)}</td><td class="num">${r.n24}</td><td>${r.silent?'<span class="chip bad">No punches after shift change</span>':'<span class="chip ok">OK</span>'}</td></tr>`).join('')}</tbody></table></section>
- <section class="panel"><h3>Message gateways</h3>${Object.entries(S.gw).map(([k,v])=>`<label class="row" style="min-height:44px;justify-content:space-between"><span><b>${esc(k)}</b> ${v?'<span class="chip ok">Up</span>':'<span class="chip bad">Down</span>'}</span><input type="checkbox" data-act="gw" data-k="${k}"${v?' checked':''} aria-label="${esc(k)} gateway up" style="width:24px;height:24px"></label>`).join('')}
- <p class="note">Turn a channel off to see retries and fallback to the other channel (FR-606).</p>
+ <section class="panel"><h3>Message gateways</h3>${Object.entries(S.gw).map(([k,v])=>`<label class="row" style="min-height:44px;justify-content:space-between"><span><b>${esc(k)}</b> ${v?'<span class="chip ok">Up</span>':'<span class="chip bad">Down</span>'}</span></label>`).join('')}
+ <p class="note">Failed messages are retried, then sent by the other channel.</p>
  <h3 style="margin-top:18px">Jobs</h3><table><tbody>${Object.entries(S.jobs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${dt(v)}</td></tr>`).join('')}</tbody></table></section></div>`;
 }
 function vAudit(){
  const q=(U.aq||'').toLowerCase();const xs=S.audit.filter(a=>!q||(a.eid+' '+a.action+' '+a.entity+' '+a.actor+' '+(user(a.actor)||{name:''}).name+' '+a.nw+' '+a.reason).toLowerCase().includes(q)).slice(-300).reverse();
  return`<div class="head"><div><h1>Audit log</h1><p>Append-only. Every change to times, states, OT, rosters and settings, with who, when, old and new value, reason and channel (FR-1201).</p></div><label class="f">Search<input type="search" id="aq" data-act="aq" value="${esc(U.aq||'')}" placeholder="Worker ID, X-number, action"></label></div>
  <p class="mute">${S.audit.length} entries${q?` · ${xs.length} shown`:' · latest 300 shown'}</p>
- <div class="tw"><table class="stack"><thead><tr><th>When</th><th>Who</th><th>Channel</th><th>Entity</th><th>Action</th><th>Change</th><th>Reason</th></tr></thead><tbody>${xs.map(a=>`<tr><td style="white-space:nowrap">${dt(a.at)}</td><td>${esc((user(a.actor)||{name:a.actor}).name)}</td><td>${esc(a.ch)}</td><td>${esc(a.entity)}<br><small>${esc(a.eid)}</small></td><td>${esc(a.action)}</td><td>${esc(a.field)}${a.field?': ':''}${a.old?esc(a.old)+' → ':''}${esc(a.nw)}${a.note?'<br><small>'+esc(a.note)+'</small>':''}</td><td>${esc(a.reason)}</td></tr>`).join('')}</tbody></table></div>`;
+ <div class="tw"><table class="stack"><thead><tr><th>When</th><th>Who</th><th>Channel</th><th>Entity</th><th>Action</th><th>Change</th><th>Reason</th></tr></thead><tbody>${xs.map(a=>`<tr><td style="white-space:nowrap">${dt(a.at)}</td><td>${esc(actorName(a.actor))}</td><td>${esc(a.ch)}</td><td>${esc(a.entity)}<br><small>${esc(a.eid)}</small></td><td>${esc(a.action)}</td><td>${esc(a.field)}${a.field?': ':''}${a.old?esc(a.old)+' → ':''}${esc(a.nw)}${a.note?'<br><small>'+esc(a.note)+'</small>':''}</td><td>${esc(a.reason)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function vPhone(){return`<div class="head"><div><h1>Worker phone</h1><p>Demo only. This is what a worker sees by SMS or WhatsApp. Reply here, then go back to the queue to see the result.</p></div></div>${phoneHTML()}<p style="text-align:center;margin-top:14px"><a class="btn p" href="#queue">Back to my queue</a></p>`}
-function vSim(){
+function vMessages(){
+ const ms=S.msgs.slice(-250).reverse();
+ return`<div class="head"><div><h1>Messages</h1><p>SMS, WhatsApp, push and email traffic with workers, supervisors and managers, with delivery status.</p></div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>When</th><th>Direction</th><th>Channel</th><th>Person</th><th>Message</th><th>Status</th></tr></thead><tbody>${ms.map(m=>{const who=m.emp?(emp(m.emp)||{name:m.emp}).name:m.user?user(m.user).name:(m.from?maskM(m.from):m.toName||'');return`<tr><td style="white-space:nowrap">${dt(m.at)}</td><td>${m.dir==='IN'?'Received':'Sent'}</td><td>${esc(m.ch==='WHATSAPP'?'WhatsApp':m.ch==='PUSH'?'App':stLabel(m.ch))}</td><td>${esc(who)}</td><td>${esc(m.body)}${m.err?'<br><small>'+esc(m.err)+'</small>':''}</td><td>${stChip(m.status)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function vPresenter(){
  const nx=(()=>{const out=[];for(let d=0;d<=2;d++)for(const s of S.shifts){const i=inst(dstr(S.now+d*DAY-DAY),s.code);const g=i.e+cfg('exception.grace_minutes')*MIN;if(g>S.now)out.push([g,`${s.name} ${dds(dstr(i.s))} grace ends`])}return out.sort((a,b)=>a[0]-b[0]).slice(0,3)})();
- return`<div class="head"><div><h1>Simulator</h1><p>Stands in for the HRIS, the gate machines and the workers' phones (Section 9.5). Jobs run every ${cfg('ingest.interval_minutes')} simulated minutes as the clock moves.</p></div><button class="btn" data-act="reset">Reset to the start</button></div>
+ const ahead=S.now-colomboNow();
+ return`<div class="head"><div><h1>Presenter tools</h1><p>Hidden page for running a demo. Not linked from the app. Open it by adding <code>#presenter</code> to the address.</p></div><button class="btn" data-act="reset">Rebuild data for today</button></div>
  <div class="qwrap"><div class="grid">
- <section class="panel"><h3>Move the clock</h3><div class="row">${nx.map(([ts,l])=>`<button class="btn" data-act="jump" data-t="${ts}">${esc(l)} · ${tm(ts)}</button>`).join('')}</div></section>
+ <section class="panel"><h3>Time</h3><p class="mute">${ahead>2*MIN?`The app is ${dur(ahead/MIN)} ahead of real time. It stays there until real time catches up, or you rebuild.`:'The app is running on real Colombo time.'}</p>
+ <div class="row"><button class="btn" data-adv="15">+15 min</button><button class="btn" data-adv="60">+1 h</button><button class="btn" data-adv="360">+6 h</button><button class="btn" data-adv="1440">+1 day</button></div>
+ <div class="row" style="margin-top:8px">${nx.map(([ts,l])=>`<button class="btn s" data-act="jump" data-t="${ts}">${esc(l)} · ${tm(ts)}</button>`).join('')}</div></section>
+ <section class="panel"><h3>Sign in as</h3><div class="row">${S.users.map(u=>`<button class="btn s${u.id===U.who?' p':''}" data-act="as" data-id="${u.id}">${esc(u.name)} · ${esc(roleName(u.role))}</button>`).join('')}</div></section>
+ <section class="panel"><h3>Integrations</h3><div class="row"><button class="btn s" data-act="hris">HRIS: ${S.hrisUp?'connected (click to cut)':'down (click to restore)'}</button>${Object.entries(S.gw).map(([k,v])=>`<button class="btn s" data-act="gwt" data-k="${k}">${esc(k)}: ${v?'up':'down'}</button>`).join('')}</div></section>
  <section class="panel"><h3>Add a gate punch</h3><form data-form="punch"><div class="grid g3">
  <label class="f">Employee<select id="p-emp">${S.emps.map(e=>`<option value="${e.no}">${esc(e.no)} · ${esc(e.name)}</option>`).join('')}<option value="E9001">E9001 · not in master</option></select></label>
- <label class="f">Punch time<input type="time" id="p-t" value="${tm(S.now-30*MIN)}"></label>
- <label class="f">Arrives in AEAS<select id="p-d"><option value="0">Now</option><option value="1">Already delayed (late data)</option></select></label></div>
- <p class="note">The punch is placed at the most recent past occurrence of that time, so a late punch can complete an earlier record (BR-10).</p><button class="btn p">Send punch</button></form></section>
- <section class="panel"><h3>Try the SRS scenarios</h3><ol class="tl" style="border:0">
- <li><b>T-08:</b> as Nimal, on the phone pick a worker with a missing checkout and tap <b>1</b>. The card disappears, resolved by the worker.</li>
- <li><b>T-09 / T-10:</b> reply <b>2</b> and a later time. The card shows the claim; approve it to create approved OT.</li>
- <li><b>T-12 / T-13:</b> reply a time before check-in, or reply from “Unknown number”.</li>
- <li><b>T-14:</b> as Kasun, Dinesh Priyantha's missing checkout cancels itself at 15:30 when the late gate punch arrives.</li>
- <li><b>T-16:</b> leave an item alone and press +6 h: reminder at 4 h, escalation at 12 h, auto-close at 24 h.</li>
- <li><b>T-17:</b> advance to 07:00 tomorrow; bulk-resolve the night shift.</li>
- <li><b>T-19:</b> Write-back → simulate an HRIS outage, resolve items, bring it back.</li>
- <li><b>T-20:</b> a supervisor sees only their own team; other teams' items are refused and logged.</li>
- <li><b>T-21:</b> Cut-off → lock period 2026-12.</li></ol></section></div>
- <aside>${phoneHTML()}</aside></div>`;
+ <label class="f">Punch time<input type="time" id="p-t" value="${tm(S.now-30*MIN)}"></label></div>
+ <p class="note">Placed at the most recent past occurrence of that time, so it can complete an earlier record.</p><button class="btn p">Send punch</button></form></section></div>
+ <aside style="display:block">${phoneHTML()}</aside></div>`;
 }
-
+function vLogin(){
+ const m=U.lm||'sup';
+ return`<div class="login"><div class="lcard">
+ <div class="lbrand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#FFC20E"/><path d="M8 21V9h4v8h7v4z" fill="#231F20"/><circle cx="21" cy="11" r="3" fill="#C8102E"/></svg><div><b>UltraTech</b><span>Attendance</span></div></div>
+ <h1>Sign in</h1>
+ <div class="seg wide" role="tablist"><label><input type="radio" name="lm" data-act="lm" value="sup"${m==='sup'?' checked':''}>Supervisor</label><label><input type="radio" name="lm" data-act="lm" value="off"${m==='off'?' checked':''}>Office staff</label></div>
+ ${m==='sup'?(U.otp?`<form data-form="otp" class="grid"><p class="mute">Enter the 6-digit code we sent to ${esc(maskM(U.otp))}.</p><label class="f">Code<input type="text" id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label><p class="err" id="l-err"></p><button class="btn p big1">Sign in</button><button type="button" class="btn" data-act="otpback">Use another number</button></form>`
+ :`<form data-form="mob" class="grid"><label class="f">Mobile number<input type="tel" id="l-mob" inputmode="tel" autocomplete="tel" placeholder="07X XXX XXXX"></label><p class="err" id="l-err"></p><button class="btn p big1">Send code</button></form>`)
+ :`<form data-form="pw" class="grid"><label class="f">Username<input type="text" id="l-user" autocomplete="username" autocapitalize="off"></label><label class="f">Password<input type="password" id="l-pw" autocomplete="current-password"></label><p class="err" id="l-err"></p><button class="btn p big1">Sign in</button></form>`}
+ <div class="seg" style="margin-top:18px" role="radiogroup" aria-label="Language">${[['en','English'],['si','සිංහල'],['ta','தமிழ்']].map(([k,l])=>`<label><input type="radio" name="lang" data-act="lang" value="${k}"${U.lang===k?' checked':''}>${l}</label>`).join('')}</div>
+ </div><p class="lfoot">Peliyagoda · Kelaniya warehouses</p></div>`;
+}
 /* ---------- events ---------- */
 function advance(min){const tgt=S.now+min*MIN;runTo(tgt);save();render();const n=openFor(U.who).length;toast(`Clock moved to ${dt(S.now)}.${role()==='SUPERVISOR'?` ${n} open in your queue.`:''}`)}
 document.addEventListener('click',ev=>{
  const a=ev.target.closest('[data-adv],[data-act]');if(!a)return;
  if(a.dataset.adv){advance(+a.dataset.adv);return}
  const k=a.dataset.act,id=a.dataset.id;
- if(['sel','lang','filt','cfg','type','gw','tprev'].includes(k)&&a.tagName!=='BUTTON')return;
+ if(['sel','lang','filt','cfg','type','gw','tprev','lm'].includes(k)&&a.tagName!=='BUTTON')return;
  if(a.tagName==='A'||a.tagName==='TR'||a.tagName==='BUTTON')ev.preventDefault();
  const x=id&&S.exs[id];
  const sup={...me(),ch:'app'};
  switch(k){
   case'close':closeDlg();break;
+  case'acct':openDlg(`<div class="dh"><div class="row"><span class="av" style="grid-row:auto">${esc(ini(me().name))}</span><div><h2>${esc(me().name)}</h2><p class="mute">${esc(roleName(role()))} · ${esc(me().scope)}</p></div></div><button class="x" data-act="close" aria-label="Close">×</button></div>
+   <div class="seg" role="radiogroup" aria-label="Language">${[['en','English'],['si','සිංහල'],['ta','தமிழ்']].map(([k,l])=>`<label><input type="radio" name="lang" data-act="lang" value="${k}"${U.lang===k?' checked':''}>${l}</label>`).join('')}</div>
+   <div class="row" style="margin-top:18px"><button class="btn" data-act="signout">Sign out</button></div>`);break;
+  case'signout':audit(me(),'app_user',U.who,'logout');U.who=null;U.view='';U.otp=null;closeDlg();save();history.replaceState(null,'',location.pathname);render();break;
+  case'as':U.who=id;U.view=home();U.sel=[];U.phone=null;audit(me(),'app_user',id,'login','','','','','Presenter');save();location.hash=U.view;render();break;
+  case'gwt':S.gw[a.dataset.k]=!S.gw[a.dataset.k];save();render();break;
+  case'otpback':U.otp=null;render();break;
   case'open':closeDlg();openEx(id);break;
   case'edit':openEx(id);break;
   case'accept':act(()=>resolveEx(id,{time:x.sugg,reason:''},sup),()=>`${emp(x.emp).name}: ${x.type==='EX-02'?'check-in':'checkout'} set to ${tm(x.sugg)}.`);break;
@@ -704,13 +740,13 @@ document.addEventListener('click',ev=>{
   case'reopen':try{reopenEx(id,me(),$('#h-reason').value.trim());save();closeDlg();render();toast('Reopened and back in the queue.')}catch(e){toast(e.message)}break;
   case'lock':{const p=S.periods.find(p=>p.id===id),R=readiness(id);openDlg(`<div class="dh"><h2>Lock pay period ${esc(id)}?</h2><button class="x" data-act="close" aria-label="Close">×</button></div><ul><li>${R.autoClosable.length} missing checkouts will be auto-closed at shift end with no OT.</li><li>${R.blocking.length} other items must be cleared first${R.blocking.length?' — locking will stop and list them':''}.</li><li>All records are sent to the HRIS, then become read-only. Later changes become adjustments in the next period.</li></ul><div class="row"><button class="btn p" data-act="lockgo" data-id="${esc(id)}">Lock period</button><button class="btn" data-act="close">Cancel</button></div>`);break}
   case'lockgo':{const r=lockPeriod(id,me());save();closeDlg();render();toast(r.ok?`Locked. ${r.n} records are now read-only.`:`Not locked: ${r.blocking.length} items still need a person. Missing checkouts were auto-closed.`,5000);break}
-  case'hris':S.hrisUp=!S.hrisUp;audit(me(),'integration','HRIS','toggle','status',S.hrisUp?'down':'up',S.hrisUp?'up':'down');if(S.hrisUp)writeback(true);save();render();toast(S.hrisUp?'HRIS is back. Queued write-backs were sent.':'HRIS offline. Write-backs will queue and retry with backoff.');break;
+  case'hris':S.hrisUp=!S.hrisUp;audit(me(),'integration','HRIS','status','status',S.hrisUp?'down':'up',S.hrisUp?'up':'down');if(S.hrisUp)writeback(true);save();render();toast(S.hrisUp?'HRIS is back. Queued write-backs were sent.':'HRIS offline. Write-backs will queue and retry with backoff.');break;
   case'retry':{const n=retryFailed(me());writeback(true);save();render();toast(`${n} failed jobs retried.`);break}
   case'adj':openAdj(id);break;
   case'rval':rosterValidate();break;
   case'rimp':rosterImport();break;
-  case'reset':openDlg(`<div class="dh"><h2>Reset the simulation?</h2><button class="x" data-act="close" aria-label="Close">×</button></div><p>Everything you changed is discarded and the clock returns to Mon 14 Dec 15:20.</p><div class="row"><button class="btn p" data-act="resetgo">Reset</button><button class="btn" data-act="close">Cancel</button></div>`);break;
-  case'resetgo':closeDlg();$('#main').innerHTML='<p class="mute">Rebuilding…</p>';setTimeout(()=>{newState();save();render();toast('Simulation reset.')},20);break;
+  case'reset':openDlg(`<div class="dh"><h2>Rebuild data for today?</h2><button class="x" data-act="close" aria-label="Close">×</button></div><p>Everything you changed is discarded and the clock returns to Mon 14 Dec 15:20.</p><div class="row"><button class="btn p" data-act="resetgo">Reset</button><button class="btn" data-act="close">Cancel</button></div>`);break;
+  case'resetgo':closeDlg();$('#main').innerHTML='<p class="mute">Rebuilding…</p>';setTimeout(()=>{newState();save();render();toast('Data rebuilt for today.')},20);break;
   case'jump':runTo(+a.dataset.t);save();render();toast(`Clock moved to ${dt(S.now)}.`);break;
  }
 });
@@ -720,11 +756,11 @@ function sendReply(text){
 }
 document.addEventListener('change',ev=>{
  const a=ev.target,k=a.dataset.act;
- if(a.id==='who'){U.who=a.value;U.view=home();U.sel=[];U.phone=null;save();location.hash=U.view;render();return}
  if(a.id==='phoneWho'){U.phone=a.value;save();render();return}
  switch(k){
   case'sel':{const id=a.dataset.id;U.sel=a.checked?[...U.sel,id]:U.sel.filter(i=>i!==id);render();break}
-  case'lang':U.lang=a.value;save();render();break;
+  case'lang':U.lang=a.value;save();if(!$('#modal').classList.contains('on'))render();break;
+  case'lm':U.lm=a.value;U.otp=null;render();break;
   case'filt':U.f={q:$('#fq').value,state:$('#fstate').value,type:$('#ftype').value,wh:$('#fwh').value,team:$('#fteam').value,from:$('#ffrom').value,to:$('#fto').value,sla:$('#fsla').checked,auto:$('#fauto').checked};save();render();break;
   case'otdate':U.otDate=a.value;render();break;
   case'teamdate':U.teamDate=a.value;render();break;
@@ -743,6 +779,10 @@ document.addEventListener('input',ev=>{const a=ev.target;if(a.dataset.act==='aq'
 document.addEventListener('submit',ev=>{
  ev.preventDefault();const f=ev.target,k=f.dataset.form;
  if(k==='reply'){const v=$('#replyTxt').value.trim();sendReply(v)}
+ const lerr=m=>{$('#l-err').textContent=m};
+ if(k==='mob'){const d=$('#l-mob').value.replace(/\D/g,'').slice(-9);const u=S.users.find(u=>u.role==='SUPERVISOR'&&u.login.slice(-9)===d);if(d.length<9)return lerr('Enter your 10-digit mobile number');if(!u)return lerr('This number is not registered as a supervisor. Contact HR.');U.otp=u.mobile;U.otpU=u.id;render();toast('Code sent by SMS');setTimeout(()=>$('#l-code')&&$('#l-code').focus(),50)}
+ if(k==='otp'){const c=$('#l-code').value.trim();if(!/^\d{6}$/.test(c))return lerr('Enter the 6-digit code');U.who=U.otpU;U.otp=null;U.view=home();audit(me(),'app_user',U.who,'login','','','','','Mobile + one-time code');save();location.hash=U.view;render()}
+ if(k==='pw'){const un=$('#l-user').value.trim().toLowerCase(),pw=$('#l-pw').value;const u=S.users.find(u=>u.role!=='SUPERVISOR'&&u.login===un);if(!u||pw.length<4)return lerr('Username or password is incorrect');U.who=u.id;U.view=home();audit(me(),'app_user',U.who,'login','','','','','Username + password');save();location.hash=U.view;render()}
  if(k==='resolve')submitResolve(f.dataset.id);
  if(k==='ot'){const ws=[...f.querySelectorAll('input[name=o-w]:checked')].map(i=>i.value);if(!ws.length){toast('Pick at least one worker');return}
   const h=+$('#o-h').value,reason=$('#o-reason').value.trim()||'Planned overtime';let ok=0,mg=0,no=0;
@@ -772,12 +812,14 @@ function rosterImport(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeDlg()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDlg()});
-function route(){const h=location.hash.slice(1);if(h&&VIEWS.some(v=>v.id===h)){const v=VIEWS.find(v=>v.id===h);if(!v.r.includes(role())){const u=S.users.find(u=>v.r.includes(u.role));if(u)U.who=u.id}U.view=h}render()}
+function route(){const h=location.hash.slice(1);if(U.who&&h&&VIEWS.some(v=>v.id===h&&v.r.includes(role())))U.view=h;render()}
 addEventListener('hashchange',()=>{U.sel=[];route();save()});
 function boot(){
- let ok=false;try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1){loadState(o);ok=true}}}catch(e){}
- if(!ok){newState();save()}
- if(!U.view)U.view=home();route();
+ let ok=false;try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===2&&colomboNow()<dayMs(o.anchor)+2*DAY){loadState(o);ok=true}}}catch(e){}
+ if(!ok)newState();
+ if(S.now<colomboNow())runTo(colomboNow());
+ save();if(U.who&&!user(U.who))U.who=null;if(U.who&&!U.view)U.view=home();route();
+ setInterval(()=>{const n=colomboNow();if(n<=S.now)return;runTo(n);save();const busy=$('#modal').classList.contains('on')||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement&&document.activeElement.tagName);busy?renderTop():render()},30000);
 }
 setTimeout(boot,10);
 }
