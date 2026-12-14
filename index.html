@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#231F20">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Attendance Exception Automation</title>
+<meta name="claude:search" content="A mobile-first working prototype of an attendance exception system for warehouse shift workers, in yellow and charcoal. Supervisors clear missing checkouts from a mobile queue, workers reply to text messages on a simulated phone, and HR runs the exception console, payroll cut-off, HRIS write-back, reports and audit log. A simulated clock replays a week of gate punches so the rules can be tried end to end.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* UltraTech palette: cement yellow, charcoal black, signal red. Swap the hex values here for the official brand codes. */
+:root{color-scheme:light dark;--yel:#FFC20E;--yel2:#FFD34D;--char:#231F20;--red:light-dark(#C8102E,#FF6B78);--gold:light-dark(#9A6B00,#FFC20E);
+--bg:light-dark(#F2F2F0,#121212);--panel:light-dark(#ffffff,#1E1E1E);--ink:light-dark(#231F20,#F2F2F0);--mute:light-dark(#5A5657,#A9A6A3);--line:light-dark(#DCDAD7,#353233);--soft:light-dark(#F6F5F2,#2A2828);--selbg:light-dark(#FFF4D1,#3A3112);
+--brick:var(--red);--brick2:var(--red);--ok:light-dark(#1d6b38,#6fcf8f);--okbg:light-dark(#dcefe2,#1d3324);--warn:light-dark(#8a5200,#f2b856);--warnbg:light-dark(#fbecd0,#3a2d14);--bad:light-dark(#b0241b,#ff8579);--badbg:light-dark(#f9dcd8,#401d1a);--top:#231F20}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:600}
+p{margin:.4em 0}
+small,.mute{color:var(--mute)}
+.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere;font-size:14px}
+/* top band */
+.top{background:var(--top);border-bottom:4px solid var(--yel);color:#f4f1ec;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}
+.brand b{font-size:19px;letter-spacing:.02em}
+.brand span{color:#b9b2a8;font-size:14px}
+.mark{width:30px;height:30px;flex:none}
+.clock{display:flex;flex-direction:column;line-height:1.15}
+.clock b{font-size:20px}
+.clock small{color:#b9b2a8;font-size:13px}
+.adv{display:flex;gap:6px;flex-wrap:wrap}
+.adv button{background:#2b2724;border:1px solid #4a443e;color:#f4f1ec;border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer;font-weight:600}
+.adv button:hover{background:#3a3430}
+.who{display:flex;gap:8px;align-items:center;font-size:14px;color:#b9b2a8}
+.who select{background:#2b2724;color:#f4f1ec;border:1px solid #4a443e;border-radius:8px;min-height:40px;padding:0 8px;font-size:16px;max-width:260px}
+nav{display:flex;gap:4px;padding:0 max(16px,3vw);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav a{flex:none;padding:12px 12px 10px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;font-size:15px;display:flex;gap:6px;align-items:center}
+nav a[aria-current]{color:var(--ink);border-color:var(--yel)}
+nav a .n{background:var(--yel);color:#231F20;border-radius:10px;padding:0 7px;font-size:12px;line-height:18px}
+main{max-width:1240px;margin:0 auto;padding:22px max(16px,3vw) 80px}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.p{background:var(--yel);border-color:#E0A800;color:#231F20}
+.btn.p:hover{background:var(--yel2)}
+.btn.s{min-height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--yel)}
+input[type=text],input[type=time],input[type=number],input[type=search],input[type=date],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px;font-size:16px;width:100%}
+textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel>h3{margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--soft);white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tw table td:first-child,.tw table th:first-child{padding-left:14px}
+/* queue */
+.qwrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.qwrap{grid-template-columns:minmax(0,1fr) 340px}}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.sum div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.sum b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sum .hot b{color:var(--brick)}
+.grp{margin:0 0 22px}
+.gh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:2px solid var(--ink);margin-bottom:10px}
+.gh h3{margin-right:auto}
+.cards{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.card.sel{border-color:#E0A800;box-shadow:0 0 0 2px #E0A800;background:var(--selbg)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:15px;grid-row:span 3;position:relative}
+.av input{position:absolute;inset:-4px;width:52px;height:52px;opacity:0;cursor:pointer}
+.card.sel .av{background:var(--yel);color:#231F20}
+.ct{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.ct b{font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:600}
+.facts .claim b{color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bulk{position:sticky;bottom:12px;z-index:4;background:var(--top);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;box-shadow:0 8px 30px rgb(0 0 0/.25)}
+.bulk b{margin-right:auto}
+.empty{text-align:center;padding:40px 20px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+/* phone */
+.phone{background:#1b1918;border-radius:36px;padding:12px;box-shadow:0 18px 40px rgb(0 0 0/.18),inset 0 0 0 2px #3b3632;max-width:340px;width:100%;margin:0 auto;position:sticky;top:64px}
+.scr{background:#efeae2;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:560px;color:#141210}
+.ph{background:#231F20;border-bottom:4px solid #FFC20E;color:#fff;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px}
+.ph select{background:#3a3536;border:0;color:#fff;min-height:36px;font-size:15px;border-radius:8px}
+.ph small{color:#cfcac4}
+.chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:86%;padding:8px 11px;border-radius:12px;font-size:14.5px;line-height:1.35;background:#fff;align-self:flex-start;box-shadow:0 1px 0 rgb(0 0 0/.08)}
+.bub.me{align-self:flex-end;background:#d6f5c6}
+.bub small{display:block;color:#6f6a62;font-size:12px;margin-top:3px}
+.qr{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}
+.qr button{border:1px solid #b9b2a8;background:#fff;border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer;font-size:14px;color:#141210}
+.cmp{display:flex;gap:6px;padding:8px 10px 12px}
+.cmp input{border-radius:999px;background:#fff;border:1px solid #cfc8bd;color:#141210;min-height:42px}
+.cmp button{border-radius:50%;width:42px;height:42px;border:0;background:#FFC20E;color:#231F20;cursor:pointer;flex:none;font-size:18px}
+/* bars */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(70px,140px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;background:var(--gold);border-radius:3px;min-width:2px}
+.bar i.g{background:var(--ink)}
+.bar span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.stack3{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0}
+.stack3 i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi.hot b{color:var(--brick)}
+.kpi span{font-size:14px;color:var(--mute)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(20 18 16/.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
+.modal.on{display:flex}
+.dlg{background:var(--panel);border-radius:16px;width:min(720px,100%);padding:22px;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.dlg .dh{display:flex;gap:12px;align-items:start;justify-content:space-between;margin-bottom:12px}
+.x{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;width:44px;height:44px;border-radius:8px;color:var(--mute)}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--line);margin-left:6px}
+.tl li{position:relative;padding:0 0 10px 16px;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--mute)}
+.tl li.k::before{border-color:var(--gold);background:var(--yel)}
+.tl li time{font-weight:600;margin-right:6px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--top);color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:min(560px,92vw);box-shadow:0 10px 30px rgb(0 0 0/.3);display:none}
+.toast.on{display:block}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.pill{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--soft);font-weight:600;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg label{padding:0 14px;min-height:42px;display:flex;align-items:center;gap:6px;cursor:pointer;border-right:1px solid var(--line);font-weight:600;font-size:15px}
+.seg label:last-child{border:0}
+.seg input{accent-color:#E0A800}
+.seg label:has(input:checked){background:var(--soft)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1}
+
+.mphone{display:none}
+nav a .sl{display:none}nav a svg{display:none}
+@media(max-width:760px){
+ .top{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;gap:6px 10px}
+ .brand span{display:none}.brand b{font-size:17px}.mark{width:26px;height:26px}
+ .clock{flex-direction:row;align-items:baseline;gap:8px;margin-left:auto}.clock b{font-size:16px}.clock small{display:none}
+ .adv{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}.adv button{min-height:36px;padding:0 10px;font-size:14px;flex:1 0 auto}
+ .who{order:4;width:100%;font-size:13px}.who select{max-width:none;flex:1;min-height:36px;font-size:15px}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding:0 4px env(safe-area-inset-bottom,0px);gap:0;box-shadow:0 -4px 18px rgb(0 0 0/.1);z-index:15}
+ nav a{flex:1 1 0;min-width:58px;flex-direction:column;gap:2px;padding:7px 4px 6px;font-size:12px;border-bottom:0;border-top:3px solid transparent;position:relative;min-height:60px;justify-content:center;text-align:center}
+ nav a[aria-current]{border-color:var(--yel);color:var(--ink);background:var(--soft)}
+ nav a svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ nav a .ll{display:none}nav a .sl{display:block}
+ nav a .n{position:absolute;top:5px;left:calc(50% + 6px)}
+ main{padding:14px 12px calc(100px + env(safe-area-inset-bottom,0px))}
+ h1{font-size:26px}.head{margin-bottom:12px}.head p{font-size:15px}
+ .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .sum div{min-width:0;padding:8px;font-size:12px;line-height:1.2}.sum b{font-size:22px}
+ .card{padding:12px;gap:2px 10px}.ct b{font-size:16px}.facts{font-size:14px;gap:2px 12px}
+ .acts{grid-column:1/-1}.acts .btn{flex:1 1 40%;min-height:48px;font-size:15px}.acts .btn.p{flex-basis:100%}
+ .gh{position:sticky;top:0;background:var(--bg);z-index:2}
+ .bulk{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));margin:0;z-index:16}
+ .bulk b{white-space:nowrap}.bulk .btn.p{flex:1 1 100%;min-height:46px}
+ .phone .scr{height:max(440px,calc(100vh - 300px))}
+ .toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto}
+ .modal{align-items:flex-end;padding:0}
+ .dlg{border-radius:18px 18px 0 0;max-height:94vh;overflow-y:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+ .dlg .grid.g2{grid-template-columns:minmax(0,1fr)}.dlg .tl{order:2}
+ .dlg form .row .btn{flex:1;min-height:50px}
+ .qwrap aside{display:none}
+ .mphone{color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+ .seg label{padding:0 10px;font-size:14px}
+ .panel{padding:14px}
+ .phone{position:static}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.brand span{display:none}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#FFC20E"/><path d="M8 21V9h4v8h7v4z" fill="#231F20"/><circle cx="21" cy="11" r="3" fill="#C8102E"/></svg><b>AEAS</b><span>Attendance exception automation</span></div>
+ <div class="clock"><b id="clk">Loading…</b><small>Simulated clock · Asia/Colombo</small></div>
+ <div class="adv" role="group" aria-label="Advance the simulated clock"><button data-adv="15">+15 min</button><button data-adv="60">+1 h</button><button data-adv="360">+6 h</button><button data-adv="1440">+1 day</button></div>
+ <label class="who">View as <select id="who"></select></label>
+</header>
+<nav id="nav" class="scroll" aria-label="Screens"></nav>
+<main id="main"><p class="mute">Building a simulated week of gate punches…</p></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// AEAS rules engine: DOM-free. All times are Asia/Colombo wall-clock stored as UTC epoch ms.
+const MIN=6e4,HR=36e5,DAY=864e5;
+const pad=n=>String(n).padStart(2,'0');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dayMs=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const dstr=ms=>new Date(Math.floor(ms/DAY)*DAY).toISOString().slice(0,10);
+const tm=ms=>ms==null?'—':(d=>pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()))(new Date(ms));
+const dd=ms=>(d=>d.getUTCDate()+' '+MON[d.getUTCMonth()])(new Date(ms));
+const wdd=ms=>(d=>WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()])(new Date(ms));
+const dt=ms=>ms==null?'—':dd(ms)+' '+tm(ms);
+const dds=s=>dd(dayMs(s));
+const dur=m=>{if(m==null)return'—';m=Math.round(m);const n=m<0;m=Math.abs(m);const h=Math.floor(m/60),r=m%60;return(n?'−':'')+(h?h+'h'+(r?' ':''):'')+(r||!h?r+'m':'')};
+const atNear=(ref,min)=>{const b=Math.floor(ref/DAY)*DAY+min*MIN;return[b-DAY,b,b+DAY].reduce((a,c)=>Math.abs(c-ref)<Math.abs(a-ref)?c:a)};
+
+const CFG_DEF=[
+ ['punch.dedupe_minutes',2,'BR-05','De-duplication window (minutes)'],
+ ['match.before_start_minutes',120,'BR-06','Matching window before shift start (minutes)'],
+ ['match.after_end_minutes',360,'BR-06','Matching window after shift end (minutes)'],
+ ['infer.shift_tolerance_minutes',120,'BR-03','Shift inference tolerance (minutes)'],
+ ['pair.min_work_minutes',240,'BR-08','Minimum gap for a checkout without direction (minutes)'],
+ ['device.conflict_tolerance_minutes',5,'BR-10','Late punch differing from a human value by more than this raises a conflict'],
+ ['exception.grace_minutes',60,'EX-01/03/09','Grace window after shift end (minutes)'],
+ ['exception.extra_time_minutes',30,'EX-04','Unapproved extra time threshold (minutes)'],
+ ['exception.short_shift_minutes',240,'EX-06','Short shift threshold (minutes)'],
+ ['exception.max_duration_hours',16,'EX-07','Excessive duration threshold (hours)'],
+ ['worker.auto_accept_left_at_end',true,'BR-12','Auto-accept a worker reply of 1 (no supervisor action)'],
+ ['escalation.reminder_hours',4,'BR-21','Supervisor reminder after (hours)'],
+ ['escalation.manager_hours',12,'BR-21','Escalate to manager and HR after (hours)'],
+ ['autoclose.after_hours',24,'BR-20','Auto-close after shift end (hours)'],
+ ['autoclose.ex03_use_approved_end',true,'BR-20','EX-03 closes at approved OT end'],
+ ['ot.supervisor_max_hours',4,'BR-18','Supervisor can approve OT up to (hours)'],
+ ['ot.rounding_minutes',15,'BR-19','OT rounded down to blocks of (minutes)'],
+ ['ot.unpaid_break_minutes',0,'BR-19','Unpaid break deducted from OT (minutes)'],
+ ['ot.weekly_limit_hours',20,'FR-804','Weekly OT warning limit (hours)'],
+ ['notify.quiet_start',23,'FR-604','Quiet hours start (hour)'],
+ ['notify.quiet_end',5,'FR-604','Quiet hours end (hour)'],
+ ['notify.retry_count',3,'FR-606','Message retries before channel fallback'],
+ ['ingest.interval_minutes',5,'FR-301','Ingestion interval (minutes)'],
+ ['ingest.silence_alert_minutes',60,'FR-304','Device silence alert (minutes)'],
+ ['writeback.max_attempts',6,'FR-1003','Write-back attempts before failure'],
+ ['auth.max_failed_logins',5,'FR-104','Failed logins before lock'],
+ ['repeat_miss.threshold',3,'MSG-W05, R-03','Missed checkouts per month that count as repeat'],
+ ['baseline.hr_minutes_per_correction',12,'Section 8.3','HR minutes per manual correction before go-live (baseline TBC)'],
+];
+const RANK={RULE:1,WORKER_CLAIM:2,DEVICE:3,SUPERVISOR:4,HR:5};
+const ACTIVE=['OPEN','NOTIFIED','WORKER_RESPONDED','ESCALATED','REOPENED'];
+const CLOSED=['RESOLVED','AUTO_CLOSED','WRITTEN_BACK','WRITE_BACK_FAILED'];
+const TRANS={OPEN:['NOTIFIED','CANCELLED'],NOTIFIED:['WORKER_RESPONDED','RESOLVED','ESCALATED','AUTO_CLOSED','CANCELLED'],
+ WORKER_RESPONDED:['RESOLVED','ESCALATED','AUTO_CLOSED','CANCELLED'],ESCALATED:['RESOLVED','AUTO_CLOSED','CANCELLED'],
+ RESOLVED:['WRITTEN_BACK','WRITE_BACK_FAILED','REOPENED'],AUTO_CLOSED:['WRITTEN_BACK','WRITE_BACK_FAILED','REOPENED'],
+ CANCELLED:[],WRITTEN_BACK:['REOPENED'],WRITE_BACK_FAILED:['WRITTEN_BACK','RESOLVED','REOPENED'],REOPENED:['NOTIFIED','RESOLVED','CANCELLED']};
+const EXT={
+ 'EX-01':{n:'Missing checkout',p:1},'EX-02':{n:'Missing check-in',p:1},'EX-03':{n:'Open beyond OT',p:1},
+ 'EX-04':{n:'Unapproved extra time',p:1},'EX-05':{n:'Unrostered attendance',p:2},'EX-06':{n:'Short shift',p:2},
+ 'EX-07':{n:'Excessive duration',p:2},'EX-08':{n:'Unknown employee',p:2},'EX-09':{n:'Rostered, no punches',p:1},'EX-10':{n:'Conflict',p:1}};
+const REASONS=['Left at shift end','Worked overtime (approved)','Early leave – permitted','Early leave – not permitted','Absent','Device fault','Exited by another gate','Data correction by HR','Other (note required)'];
+const TPL={
+ 'MSG-W01':{to:'Worker',ch:'SMS / WhatsApp',en:'UltraTech Attendance: You have not checked out of your {shift_name} shift on {shift_date}. Reply 1 if you left at {shift_end}. Reply 2 and your leaving time if different (example: 2 1830).',
+  si:'UltraTech පැමිණීම: ඔබ {shift_date} දින {shift_name} මුරයෙන් පිටවීම සටහන් කර නැත. ඔබ {shift_end} ට පිටව ගියේ නම් 1 ලෙස පිළිතුරු දෙන්න. වෙනත් වේලාවක නම් 2 සහ ඔබ පිටව ගිය වේලාව යවන්න (උදා: 2 1830).',
+  ta:'UltraTech வருகை: {shift_date} அன்று உங்கள் {shift_name} ஷிப்டில் இருந்து வெளியேறியதை நீங்கள் பதிவு செய்யவில்லை. {shift_end} மணிக்கு வெளியேறினால் 1 என பதில் அனுப்பவும். வேறு நேரம் என்றால் 2 மற்றும் நேரத்தை அனுப்பவும் (உதாரணம்: 2 1830).'},
+ 'MSG-W02':{to:'Worker',ch:'SMS / WhatsApp',en:'Thank you. Your checkout for {shift_date} is recorded as {time}.',si:'ස්තූතියි. {shift_date} සඳහා ඔබගේ පිටවීමේ වේලාව {time} ලෙස සටහන් විය.',ta:'நன்றி. {shift_date} க்கான உங்கள் வெளியேறும் நேரம் {time} என பதிவு செய்யப்பட்டது.'},
+ 'MSG-W03':{to:'Worker',ch:'SMS / WhatsApp',en:'Thank you. Your leaving time {time} has been sent to your supervisor for approval.',si:'ස්තූතියි. ඔබගේ පිටවීමේ වේලාව {time} අනුමැතිය සඳහා ඔබගේ අධීක්ෂකට යවා ඇත.',ta:'நன்றி. உங்கள் வெளியேறும் நேரம் {time} ஒப்புதலுக்காக உங்கள் மேற்பார்வையாளருக்கு அனுப்பப்பட்டது.'},
+ 'MSG-W04':{to:'Worker',ch:'SMS / WhatsApp',en:'Sorry, we could not read your reply. Reply 1 if you left at {shift_end}, or 2 and your time (example: 2 1830).',si:'සමාවන්න, ඔබගේ පිළිතුර කියවිය නොහැක. {shift_end} ට පිටව ගියේ නම් 1, නැතහොත් 2 සහ වේලාව යවන්න (උදා: 2 1830).',ta:'மன்னிக்கவும், உங்கள் பதிலைப் படிக்க முடியவில்லை. {shift_end} மணிக்கு வெளியேறினால் 1, இல்லையெனில் 2 மற்றும் நேரத்தை அனுப்பவும் (உதாரணம்: 2 1830).'},
+ 'MSG-W05':{to:'Worker',ch:'SMS / WhatsApp',en:'Reminder: please always mark your attendance at the gate machine when you leave.',si:'මතක් කිරීම: පිටව යන විට සෑම විටම ගේට්ටුවේ යන්ත්‍රයේ ඔබගේ පැමිණීම සටහන් කරන්න.',ta:'நினைவூட்டல்: வெளியேறும் போது எப்போதும் வாயில் இயந்திரத்தில் உங்கள் வருகையைப் பதிவு செய்யவும்.'},
+ 'MSG-S01':{to:'Supervisor',ch:'Push / SMS / WhatsApp',en:'{count} workers on {shift_name} shift {shift_date} have not checked out. Resolve: {link}'},
+ 'MSG-S02':{to:'Supervisor',ch:'Push / SMS',en:'Reminder: {count} attendance items are waiting for you. Oldest: {age} hours. {link}'},
+ 'MSG-S03':{to:'Supervisor',ch:'Push / SMS',en:'OT request from {worker_name} for {shift_date}: left at {time}. Approve: {link}'},
+ 'MSG-S04':{to:'Supervisor',ch:'Push',en:'{count} attendance items on {shift_name} shift {shift_date} need your review. {link}'},
+ 'MSG-M01':{to:'Manager, HR',ch:'Email / push',en:'Escalation: {count} items for supervisor {supervisor_name} are unresolved for over {hours} hours. {link}'},
+ 'MSG-H01':{to:'HR',ch:'Email',en:'Cut-off for {period} is in {hours} hours. Open items: {count}. Write-back failures: {failed}. {link}'},
+};
+
+let S=null; // state
+const IX={}; // indexes (not persisted)
+const cfg=k=>S.cfg[k];
+const emp=no=>IX.emp[no];
+const user=id=>S.users.find(u=>u.id===id);
+const team=id=>S.teams.find(t=>t.id===id);
+const shiftDef=c=>S.shifts.find(s=>s.code===c);
+const recId=(no,date,shift)=>no+'|'+date+'|'+(shift||'NONE');
+function inst(date,code){const sd=shiftDef(code),b=dayMs(date),s=b+sd.start*MIN;let e=b+sd.end*MIN;if(e<=s)e+=DAY;return{s,e}}
+function supOf(no){const e=emp(no);return e?team(e.team).sup:'U-DILANI'}
+function reindex(){
+ IX.emp={};for(const e of S.emps)IX.emp[e.no]=e;
+ IX.p={};for(const p of S.punches){const k=S.empMap[p.emp]||p.emp;(IX.p[k]=IX.p[k]||[]).push(p)}
+ IX.r={};for(const r of S.roster)(IX.r[r.emp]=IX.r[r.emp]||[]).push(r);
+ IX.x={};for(const x of Object.values(S.exs))(IX.x[x.rec]=IX.x[x.rec]||[]).push(x);
+ IX.rec={};for(const r of Object.values(S.recs))(IX.rec[r.emp]=IX.rec[r.emp]||[]).push(r);
+ IX.p8=new Set(Object.values(S.exs).filter(x=>x.type==='EX-08').map(x=>x.punch));
+}
+function audit(actor,entity,eid,action,field,oldv,newv,reason,note){
+ S.audit.push({id:++S.seq.a,at:S.now,actor:actor.id,atype:actor.type,ch:actor.ch||'web',entity,eid,action,field:field||'',old:oldv==null?'':String(oldv),nw:newv==null?'':String(newv),reason:reason||'',note:note||''});
+}
+const SYS={id:'job',type:'SYSTEM',ch:'job'};
+const fmtV=v=>typeof v==='number'&&v>1e12?dt(v):v;
+
+/* ---------- messaging ---------- */
+function quiet(t){const h=new Date(t).getUTCHours(),a=cfg('notify.quiet_start'),b=cfg('notify.quiet_end');return a>b?(h>=a||h<b):(h>=a&&h<b)}
+function fill(code,lang,v){const t=S.tpl[code];let s=(t[lang]||t.en);return s.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)}
+function sendMsg(o){
+ const t=S.tpl[o.tpl],lang=o.lang&&t[o.lang]?o.lang:'en';
+ const m={id:++S.seq.m,dir:'OUT',ch:o.ch,tpl:o.tpl,lang,to:o.to,toName:o.toName,emp:o.emp||null,user:o.user||null,body:fill(o.tpl,lang,o.vars||{}),ex:o.ex||null,status:'QUEUED',attempts:0,at:S.now,sent:null,err:''};
+ S.msgs.push(m);
+ if(!(o.worker&&quiet(S.now)))deliver(m);
+ return m;
+}
+function deliver(m){
+ for(let i=0;i<cfg('notify.retry_count');i++){
+  m.attempts++;
+  if(S.gw[m.ch]!==false){m.status='DELIVERED';m.sent=S.now;m.pid=m.ch.slice(0,2)+'-'+(100000+m.id);return}
+ }
+ const alt={SMS:'WHATSAPP',WHATSAPP:'SMS'}[m.ch];
+ if(alt&&S.gw[alt]!==false){m.err=m.ch+' failed after '+m.attempts+' tries; sent by '+alt;m.ch=alt;m.status='DELIVERED';m.sent=S.now;return}
+ m.status='FAILED';m.err=m.ch+' gateway unavailable';
+}
+function releaseQueued(){if(quiet(S.now))return;for(const m of S.msgs)if(m.status==='QUEUED')deliver(m)}
+function workerMsg(e,code,vars,ex){return sendMsg({tpl:code,ch:e.channel,lang:e.lang,to:e.mobile,toName:e.name,emp:e.no,vars,ex,worker:true})}
+function userMsg(uid,code,vars,ch){const u=user(uid);return sendMsg({tpl:code,ch:ch||'PUSH',to:u.mobile||u.email,toName:u.name,user:uid,vars})}
+
+/* ---------- OT ---------- */
+const otFor=(no,date,shift)=>S.ots.find(o=>o.emp===no&&o.date===date&&o.shift===shift&&o.status==='APPROVED');
+const otPending=(no,date,shift)=>S.ots.find(o=>o.emp===no&&o.date===date&&o.shift===shift&&o.status==='PENDING');
+function createOT({no,date,shift,end,reason,origin,actor,autoApprove}){
+ const i=inst(date,shift),h=(end-i.e)/HR,e=emp(no);
+ const o={id:'OT-'+(++S.seq.o),emp:no,date,shift,start:i.e,end,reason:reason||'',origin,status:'PENDING',by:actor.id,at:S.now,level:h>cfg('ot.supervisor_max_hours')?'MANAGER':'SUPERVISOR',appr:null,apprAt:null,note:''};
+ S.ots.push(o);audit(actor,'ot_request',o.id,'create','status','','PENDING','',`${dur(h*60)} to ${dt(end)}`);
+ if(!e.otEligible){o.status='REJECTED';o.note='Worker is not OT-eligible (FR-803)';audit(SYS,'ot_request',o.id,'reject','status','PENDING','REJECTED','',o.note);return o}
+ if(autoApprove)approveOT(o,actor);
+ return o;
+}
+function approveOT(o,actor){
+ if(o.status!=='PENDING')return false;
+ if(o.level==='MANAGER'&&actor.role==='SUPERVISOR'){o.supOk=actor.id;o.note='Supervisor agreed; over '+cfg('ot.supervisor_max_hours')+' h needs manager approval (BR-18)';audit(actor,'ot_request',o.id,'endorse','level','SUPERVISOR','MANAGER');return false}
+ o.status='APPROVED';o.appr=actor.id;o.apprAt=S.now;audit(actor,'ot_request',o.id,'approve','status','PENDING','APPROVED');
+ afterOT(o);return true;
+}
+function rejectOT(o,actor,reason){if(o.status!=='PENDING')return;o.status='REJECTED';o.appr=actor.id;o.apprAt=S.now;audit(actor,'ot_request',o.id,'reject','status','PENDING','REJECTED',reason||'')}
+function cancelOT(o,actor,reason){if(o.status==='PENDING'||o.status==='APPROVED'){const old=o.status;o.status='CANCELLED';audit(actor,'ot_request',o.id,'cancel','status',old,'CANCELLED',reason||'');afterOT(o)}}
+function afterOT(o){processEmp(o.emp);const r=S.recs[recId(o.emp,o.date,o.shift)];if(r&&r.wb)queueWB(r)}
+function weeklyOT(no,date){const b=dayMs(date);return S.ots.filter(o=>o.emp===no&&o.status==='APPROVED'&&Math.abs(dayMs(o.date)-b)<7*DAY&&dayMs(o.date)<=b).reduce((a,o)=>a+(o.end-o.start)/HR,0)}
+
+/* ---------- attendance engine ---------- */
+function setField(r,f,val,src,actor,reason,note){
+ const old=r[f];if(old===val&&r[f+'Src']===src)return;
+ r[f]=val;r[f+'Src']=val==null?null:src;r.ver++;
+ audit(actor,'attendance_record',r.id,'set',f==='in'?'check_in_at':'check_out_at',old==null?'':dt(old),val==null?'':dt(val)+' ('+src+')',reason,note);
+ compute(r);
+}
+function pair(i,ps){
+ if(!ps.length)return{a:null,b:null};
+ if(ps.every(p=>p.dir)){const a=ps.find(p=>p.dir==='IN')||null,outs=ps.filter(p=>p.dir==='OUT'&&(!a||p.t>a.t));return{a,b:outs.length?outs[outs.length-1]:null}}
+ if(ps.length===1){const p=ps[0],end=i.oe||i.e;return Math.abs(p.t-i.s)<=Math.abs(p.t-end)?{a:p,b:null}:{a:null,b:p}}
+ const a=ps[0],l=ps[ps.length-1];
+ return{a,b:l.t-a.t>=cfg('pair.min_work_minutes')*MIN?l:null};
+}
+function processEmp(no){
+ const now=S.now,P=(IX.p[no]||[]).filter(p=>p.recv<=now&&!p.ignored).sort((a,b)=>a.t-b.t||a.n-b.n);
+ let last=null;for(const p of P){p.dup=!!(last&&p.t-last.t<cfg('punch.dedupe_minutes')*MIN);if(!p.dup)last=p}
+ const bef=cfg('match.before_start_minutes')*MIN,aft=cfg('match.after_end_minutes')*MIN;
+ const insts=(IX.r[no]||[]).filter(r=>!r.rest).map(r=>{const i=inst(r.date,r.shift),o=otFor(no,r.date,r.shift);return{key:recId(no,r.date,r.shift),date:r.date,shift:r.shift,...i,oe:o?o.end:null,ws:i.s-bef,we:Math.max(i.e,o?o.end:0)+aft,rost:true,ps:[]}});
+ const kept=P.filter(p=>!p.dup),orphans=[];
+ for(const p of kept){let best=null,bd=Infinity;for(const i of insts)if(p.t>=i.ws&&p.t<=i.we){const d=Math.min(Math.abs(p.t-i.s),Math.abs(p.t-(i.oe||i.e)));if(d<bd){bd=d;best=i}}best?best.ps.push(p):orphans.push(p)}
+ const tol=cfg('infer.shift_tolerance_minutes')*MIN,inf=[];
+ for(const p of orphans){
+  let g=inf.find(i=>p.t>=i.ws&&p.t<=i.we);
+  if(!g){
+   let best=null,bd=Infinity;
+   for(const off of[-1,0]){const date=dstr(p.t+off*DAY);for(const sd of S.shifts){const i=inst(date,sd.code),d=Math.abs(p.t-i.s);if(d<=tol&&d<bd&&!insts.some(x=>x.date===date&&x.shift===sd.code)){bd=d;best={date,shift:sd.code,...i}}}}
+   if(best)g={...best,key:recId(no,best.date,best.shift),oe:(otFor(no,best.date,best.shift)||{}).end||null,ws:best.s-bef,we:best.e+aft,inf:true,ps:[]};
+   else{const date=dstr(p.t);g={key:recId(no,date,null),date,shift:null,s:p.t,e:p.t,ws:p.t,we:p.t+cfg('exception.max_duration_hours')*HR,none:true,inf:true,ps:[]}}
+   inf.push(g);
+  }
+  g.ps.push(p);
+ }
+ const live=new Set();
+ for(const i of[...insts,...inf]){
+  if(i.ws>now&&!i.ps.length)continue;
+  live.add(i.key);
+  let r=S.recs[i.key];
+  if(!r){r=S.recs[i.key]={id:i.key,emp:no,date:i.date,shift:i.shift,in:null,inSrc:null,out:null,outSrc:null,devIn:null,devOut:null,ver:0,worked:null,ot:0,late:null,early:null,mark:null,punches:[],locked:false,wb:false,created:now};(IX.rec[no]=IX.rec[no]||[]).push(r);
+   audit(SYS,'attendance_record',r.id,'create','','','',i.inf?'Inferred shift (BR-03)':'From roster')}
+  r.void=false;r.rost=!!i.rost;r.inferred=!!i.inf&&!i.none;r.unrost=!!i.none;r.s=i.s;r.e=i.e;
+  r.punches=i.ps.map(p=>p.n);for(const p of i.ps)p.rec=r.id;
+  const{a,b}=pair(i,i.ps);
+  dev(r,'in',a?a.t:null);dev(r,'out',b?b.t:null);
+  compute(r);
+ }
+ for(const r of(IX.rec[no]||[]))if(!live.has(r.id)&&!r.void&&!r.in&&!r.out&&!r.locked){r.void=true}
+ for(const p of P)if(p.dup){const k=kept.filter(x=>x.t<=p.t).pop();p.rec=k?k.rec:null}
+}
+function dev(r,f,val){
+ const k=f==='in'?'devIn':'devOut';if(r[k]===val)return;r[k]=val;
+ const src=r[f+'Src'];
+ if(val==null){if(src==='DEVICE')setField(r,f,null,null,SYS,'Punch re-assigned');return}
+ if(r.locked)return;
+ if(!src||RANK[src]<=RANK.DEVICE){
+  setField(r,f,val,'DEVICE',{id:'ingest',type:'SYSTEM',ch:'job'},src&&src!=='DEVICE'?'Device punch outranks '+src+' (BR-23)':'');
+  if(r.wb)queueWB(r);
+ }else if(Math.abs(r[f]-val)>cfg('device.conflict_tolerance_minutes')*MIN&&!exFor(r.id,'EX-10',true)){
+  createEx(r,'EX-10',{note:`Late device ${f==='in'?'check-in':'checkout'} ${tm(val)} disagrees with ${src.toLowerCase()} value ${tm(r[f])}`,field:f,devVal:val});
+ }
+}
+function compute(r){
+ const o=r.shift?otFor(r.emp,r.date,r.shift):null,sd=r.shift&&shiftDef(r.shift);
+ r.worked=r.in&&r.out?Math.max(0,(r.out-r.in)/MIN-(sd?sd.brk:0)):null;
+ r.late=r.in&&sd?Math.max(0,(r.in-r.s)/MIN):null;
+ r.early=r.out&&sd?Math.max(0,(r.e-r.out)/MIN):null;
+ let ot=0;if(o&&r.out&&r.out>r.e){ot=Math.max(0,(Math.min(r.out,o.end)-r.e)/MIN-cfg('ot.unpaid_break_minutes'));const q=cfg('ot.rounding_minutes');ot=Math.floor(ot/q)*q}
+ r.ot=ot;r.otRef=o?o.id:null;
+}
+function recStatus(r){
+ if(r.locked)return'LOCKED';
+ if((IX.x[r.id]||[]).some(x=>ACTIVE.includes(x.state)))return'EXCEPTION';
+ if(r.mark==='ABSENT')return'ABSENT';if(r.mark==='OFF')return'OFF';
+ if(r.in&&r.out)return'COMPLETE';return'OPEN';
+}
+
+/* ---------- exceptions ---------- */
+function exFor(rid,type,activeOnly){let f=null;for(const x of(IX.x[rid]||[]))if(x.rec===rid&&x.type===type&&x.state!=='CANCELLED'&&(!activeOnly||ACTIVE.includes(x.state)))f=x;return f}
+function transition(x,to,actor,reason){
+ if(x.state===to)return;
+ if(!TRANS[x.state].includes(to))throw new Error(`Invalid transition ${x.state} → ${to}`);
+ audit(actor,'attendance_exception',x.id,'state','state',x.state,to,reason||'');
+ x.state=to;x.hist.push([S.now,to,actor.id]);
+ if(to==='CANCELLED'||to==='RESOLVED'||to==='AUTO_CLOSED')x.closed=x.closed||S.now;
+}
+function suggest(r,type){
+ const o=r&&r.shift?otFor(r.emp,r.date,r.shift):null;
+ return{'EX-01':r&&r.e,'EX-03':o?o.end:r&&r.e,'EX-02':r&&r.s,'EX-04':r&&r.e,'EX-06':r&&r.out,'EX-07':r&&r.out}[type]??null;
+}
+function createEx(r,type,x={}){
+ const id='X-'+(1000+(++S.seq.x)),o=r&&r.shift?otFor(r.emp,r.date,r.shift):null;
+ const base=type==='EX-01'?r.e:type==='EX-03'?(o?o.end:r.e):S.now;
+ const hrOwned=type==='EX-08'||type==='EX-10';
+ const ex={id,rec:r?r.id:null,emp:r?r.emp:x.emp,type,state:'OPEN',owner:hrOwned?'U-DILANI':supOf(r.emp),detected:S.now,base,
+  sla:base+cfg('escalation.reminder_hours')*HR,esc:0,sugg:x.sugg??suggest(r,type),claim:null,claimType:null,resolved:null,by:null,reason:'',note:x.note||'',closed:null,punch:x.punch||null,field:x.field||null,devVal:x.devVal??null,hist:[[S.now,'OPEN','job']]};
+ S.exs[id]=ex;(IX.x[ex.rec]=IX.x[ex.rec]||[]).push(ex);if(type==='EX-08')IX.p8.add(ex.punch);audit(SYS,'attendance_exception',id,'detect','type','',type,'',x.note||'');
+ transition(ex,'NOTIFIED',SYS);
+ if(r&&(type==='EX-01'||type==='EX-03')){const e=emp(r.emp),sd=shiftDef(r.shift);workerMsg(e,'MSG-W01',{shift_name:sd.name,shift_date:dds(r.date),shift_end:tm(ex.sugg)},id)}
+ S.supQ.push(ex.id);
+ return ex;
+}
+function flushSup(){
+ const g={};for(const id of S.supQ){const x=S.exs[id];if(!x||!ACTIVE.includes(x.state))continue;const r=S.recs[x.rec];const k=x.owner+'|'+(r?r.date+'|'+r.shift:'-')+'|'+(x.type==='EX-01'||x.type==='EX-03'?'A':'B');(g[k]=g[k]||[]).push(x)}
+ S.supQ=[];
+ for(const[k,xs]of Object.entries(g)){const[owner,date,shift,kind]=k.split('|');const sd=shift&&shift!=='null'?shiftDef(shift):null;
+  const v={count:xs.length,shift_name:sd?sd.name:'Unrostered',shift_date:date&&date!=='-'?dds(date):'',link:'aeas.app/q'};
+  userMsg(owner,kind==='A'?'MSG-S01':'MSG-S04',v)}
+}
+function cancelEx(x,why){transition(x,'CANCELLED',SYS,why);x.by='SYSTEM';const o=x.rec&&claimOT(x);if(o&&o.status==='PENDING')cancelOT(o,SYS,'Exception cancelled')}
+function claimOT(x){const r=S.recs[x.rec];if(!r)return null;return S.ots.filter(o=>o.emp===r.emp&&o.date===r.date&&o.shift===r.shift&&o.origin==='WORKER_CLAIM').pop()||null}
+function detect(){
+ const now=S.now,g=cfg('exception.grace_minutes')*MIN;
+ for(const r of Object.values(S.recs)){
+  if(r.void||r.locked||r.e<now-6*DAY)continue;
+  const o=r.shift?otFor(r.emp,r.date,r.shift):null,anyP=r.punches.length>0;
+  const c={
+   'EX-01':!!(r.shift&&r.in&&!r.out&&!o&&now>=r.e+g),
+   'EX-03':!!(r.shift&&r.in&&!r.out&&o&&now>=o.end+g),
+   'EX-02':!!(r.shift&&!r.in&&r.out&&now>=Math.max(r.out,r.e)+g),
+   'EX-04':!!(r.shift&&r.in&&r.out&&r.out>r.e+cfg('exception.extra_time_minutes')*MIN&&!(o&&r.out<=o.end+cfg('exception.extra_time_minutes')*MIN)),
+   'EX-05':!!(r.unrost&&!r.mark&&now>=r.s+g),
+   'EX-06':!!(r.shift&&r.in&&r.out&&r.worked<cfg('exception.short_shift_minutes')),
+   'EX-07':!!(r.in&&r.out&&r.out-r.in>cfg('exception.max_duration_hours')*HR&&!(o&&r.out<=o.end+cfg('exception.extra_time_minutes')*MIN)),
+   'EX-09':!!(r.rost&&!anyP&&!r.in&&!r.out&&!r.mark&&now>=r.e+g),
+  };
+  for(const[type,on]of Object.entries(c)){
+   if(!S.types[type])continue;
+   const x=exFor(r.id,type);
+   if(on&&!x)createEx(r,type);
+   else if(!on&&x&&ACTIVE.includes(x.state))cancelEx(x,type==='EX-01'||type==='EX-02'?'Missing punch arrived (BR-10)':'Condition no longer true (re-evaluated)');
+  }
+ }
+ if(S.types['EX-08'])for(const p of S.punches){if(p.recv>now||IX.emp[p.emp]||S.empMap[p.emp]||p.ignored)continue;
+  if(!IX.p8.has(p.n))createEx(null,'EX-08',{emp:p.emp,punch:p.n,note:`Punch from unknown ID ${p.emp} at ${p.dev}, ${dt(p.t)}`})}
+ flushSup();
+}
+function escalate(){
+ const now=S.now,rem={},esc={};
+ for(const x of Object.values(S.exs)){
+  if(!['NOTIFIED','WORKER_RESPONDED','ESCALATED'].includes(x.state))continue;
+  const age=now-x.base;
+  if(age>=cfg('escalation.reminder_hours')*HR&&x.esc<1){x.esc=1;(rem[x.owner]=rem[x.owner]||[]).push(x);audit(SYS,'attendance_exception',x.id,'remind','escalation_level',0,1)}
+  if(age>=cfg('escalation.manager_hours')*HR&&x.esc<2){x.esc=2;if(x.state!=='ESCALATED')transition(x,'ESCALATED',SYS,'Unresolved for '+cfg('escalation.manager_hours')+' h (BR-21)');(esc[x.owner]=esc[x.owner]||[]).push(x)}
+  if((x.type==='EX-01'||x.type==='EX-03')){const p=periodOf(S.recs[x.rec].date);if(age>=cfg('autoclose.after_hours')*HR||(p&&now>=p.cutoff))autoClose(x,age>=cfg('autoclose.after_hours')*HR?'Unresolved '+cfg('autoclose.after_hours')+' h after shift end (BR-20)':'Cut-off reached (BR-20)')}
+ }
+ for(const[o,xs]of Object.entries(rem)){const old=Math.max(...xs.map(x=>now-x.base));userMsg(o,'MSG-S02',{count:openFor(o).length,age:Math.floor(old/HR),link:'aeas.app/q'})}
+ for(const[o,xs]of Object.entries(esc)){const v={count:xs.length,supervisor_name:user(o).name,hours:cfg('escalation.manager_hours'),link:'aeas.app/hr'};userMsg('U-RUWAN','MSG-M01',v,'EMAIL');userMsg('U-DILANI','MSG-M01',v,'EMAIL')}
+}
+const openFor=uid=>Object.values(S.exs).filter(x=>x.owner===uid&&ACTIVE.includes(x.state));
+function autoClose(x,why){
+ const r=S.recs[x.rec],o=otFor(r.emp,r.date,r.shift);
+ const t=x.type==='EX-03'&&o&&cfg('autoclose.ex03_use_approved_end')?o.end:r.e;
+ const R={id:'BR-20',type:'RULE',ch:'job'};
+ setField(r,'out',t,'RULE',R,'Auto-close',why);
+ const c=claimOT(x);if(c&&c.status==='PENDING')cancelOT(c,R,'Auto-closed without approval');
+ x.resolved=t;x.by='RULE:BR-20';x.reason='Auto-close';x.note=why;transition(x,'AUTO_CLOSED',R,why);r.auto=true;queueWB(r);
+}
+
+/* ---------- worker replies ---------- */
+function parseReply(s){
+ s=String(s).trim().toLowerCase().replace(/\s+/g,' ');
+ if(s==='1')return{kind:'END'};
+ const m=s.match(/^2\s*[,\-]?\s*(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?$/);
+ if(!m)return null;
+ let h=+m[1],mi=m[2]?+m[2]:0;
+ if(m[3]){if(h<1||h>12)return null;if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0}
+ if(h>23||mi>59)return null;
+ return{kind:'TIME',min:h*60+mi};
+}
+const normM=s=>String(s).replace(/\D/g,'');
+function handleReply(from,text,chan){
+ const e=S.emps.find(x=>normM(x.mobile)===normM(from));
+ const m={id:++S.seq.m,dir:'IN',ch:chan||(e?e.channel:'SMS'),tpl:'',lang:'',to:'AEAS',toName:'',from,emp:e?e.no:null,body:text,ex:null,status:'RECEIVED',at:S.now,sent:S.now,err:''};
+ S.msgs.push(m);
+ const W={id:e?e.no:from,type:'WORKER_SMS',ch:m.ch};
+ if(!e){m.err='Unknown number';audit(W,'message',m.id,'unmatched reply','','','', '', 'Logged for HR (BR-13)');sendMsg({tpl:'MSG-W04',ch:m.ch,to:from,toName:'Unknown',vars:{shift_end:'shift end'}});return{ok:false,why:'Unknown number. Help message sent; logged for HR.'}}
+ const x=Object.values(S.exs).filter(x=>x.emp===e.no&&(x.type==='EX-01'||x.type==='EX-03')&&['NOTIFIED','WORKER_RESPONDED','ESCALATED','REOPENED'].includes(x.state)).sort((a,b)=>b.detected-a.detected)[0];
+ if(!x){m.err='No open item';audit(W,'message',m.id,'unmatched reply','','','','','No open exception for worker');workerMsg(e,'MSG-W04',{shift_end:'shift end'});return{ok:false,why:'No open missing-checkout item for this worker. Help message sent.'}}
+ m.ex=x.id;const r=S.recs[x.rec],p=parseReply(text);
+ if(!p){m.err='Could not parse';workerMsg(e,'MSG-W04',{shift_end:tm(x.sugg)},x.id);audit(W,'message',m.id,'invalid reply','','','','',text);return{ok:false,why:'Reply not understood. Help message sent.'}}
+ if(p.kind==='END'){
+  x.claim=x.sugg;x.claimType='LEFT_AT_END';
+  audit(W,'attendance_exception',x.id,'worker claim','worker_claim_time','',dt(x.claim));
+  if(cfg('worker.auto_accept_left_at_end')){
+   setField(r,'out',x.claim,'WORKER_CLAIM',W,'Left at shift end','Worker reply 1, auto-accepted (BR-12)');
+   x.resolved=x.claim;x.by='WORKER';x.reason='Left at shift end';transition(x,'RESOLVED',W,'Worker reply 1 auto-accepted');
+   workerMsg(e,'MSG-W02',{shift_date:dds(r.date),time:tm(x.claim)},x.id);queueWB(r);
+   return{ok:true,why:'Checkout recorded at '+tm(x.claim)+'. Resolved without supervisor action.'};
+  }
+  if(x.state!=='WORKER_RESPONDED')transition(x,'WORKER_RESPONDED',W);workerMsg(e,'MSG-W03',{time:tm(x.claim)},x.id);return{ok:true,why:'Claim sent to supervisor.'};
+ }
+ const t=atNear(x.sugg,p.min);
+ if(t<r.in||t>S.now){m.err='Time out of range (BR-14)';workerMsg(e,'MSG-W04',{shift_end:tm(x.sugg)},x.id);audit(W,'message',m.id,'rejected claim','','','','BR-14',`${dt(t)} is ${t<r.in?'before check-in':'after the reply time'}`);return{ok:false,why:`${dt(t)} is ${t<r.in?'before the check-in':'later than now'} (BR-14). Help message sent.`}}
+ x.claim=t;x.claimType='OTHER_TIME';
+ audit(W,'attendance_exception',x.id,'worker claim','worker_claim_time','',dt(t));
+ if(x.state==='NOTIFIED'||x.state==='REOPENED')transition(x,x.state==='REOPENED'?'NOTIFIED':'WORKER_RESPONDED',W);
+ if(x.state==='NOTIFIED')transition(x,'WORKER_RESPONDED',W);
+ const endRef=x.type==='EX-03'?x.sugg:r.e;
+ if(t>endRef){const old=claimOT(x);if(old&&old.status==='PENDING')cancelOT(old,W,'Replaced by new claim');createOT({no:e.no,date:r.date,shift:r.shift,end:t,reason:'Worker claim by '+m.ch,origin:'WORKER_CLAIM',actor:W});
+  userMsg(x.owner,'MSG-S03',{worker_name:e.name,shift_date:dds(r.date),time:tm(t),link:'aeas.app/q'})}
+ workerMsg(e,'MSG-W03',{time:tm(t)},x.id);
+ return{ok:true,why:`Claim ${tm(t)} sent to supervisor${t>endRef?' with an OT request':''}.`};
+}
+
+/* ---------- resolution ---------- */
+function canAct(actor,x){
+ if(actor.role==='HR'||actor.role==='ADMIN')return true;
+ if(actor.role==='MANAGER')return true;
+ if(x.owner===actor.id)return true;
+ const e=emp(x.emp);return!!(e&&team(e.team).sup===actor.id);
+}
+function resolveEx(id,a,actor){
+ const x=S.exs[id];if(!x)throw new Error('Not found');
+ if(!canAct(actor,x)){audit(actor,'attendance_exception',id,'denied','','','','','403 Forbidden: outside scope (FR-102)');throw new Error('403 Forbidden: this worker is not in your team')}
+ if(!ACTIVE.includes(x.state)&&!(actor.role==='HR'))throw new Error('Already '+x.state.toLowerCase().replace('_',' '));
+ const r=x.rec&&S.recs[x.rec];
+ if(r&&r.locked)throw new Error('Pay period is locked. Use an adjustment.');
+ const A={...actor,ch:actor.ch||'web'},src=actor.role==='HR'?'HR':'SUPERVISOR';
+ if(a.time!=null&&x.sugg!=null&&a.time!==x.sugg&&!a.reason)throw new Error('Pick a reason: the time differs from the suggestion (BR-16)');
+ if(a.reason==='Other (note required)'&&!a.note)throw new Error('Add a note for reason "Other"');
+ let reason=a.reason||'';
+ switch(x.type){
+  case'EX-01':case'EX-03':{
+   if(a.time==null)throw new Error('Enter the checkout time');
+   if(r.in&&a.time<=r.in)throw new Error('Checkout must be after check-in '+dt(r.in));
+   setField(r,'out',a.time,src,A,reason||'Left at shift end',a.note);
+   const c=claimOT(x);const end=x.type==='EX-03'?x.sugg:r.e;
+   if(c&&c.status==='PENDING'){if(a.time>end&&a.ot!=='reject'){c.end=a.time;approveOT(c,A)}else rejectOT(c,A,reason||'Left at shift end')}
+   else if(a.ot==='approve'&&a.time>end)createOT({no:r.emp,date:r.date,shift:r.shift,end:a.time,reason:reason,origin:'SUPERVISOR',actor:A,autoApprove:true});
+   reason=reason||(a.time>end?'Worked overtime (approved)':'Left at shift end');break}
+  case'EX-02':if(a.time==null)throw new Error('Enter the check-in time');if(a.time>=r.out)throw new Error('Check-in must be before checkout');setField(r,'in',a.time,src,A,reason,a.note);break;
+  case'EX-04':
+   if(a.ot==='approve'){createOT({no:r.emp,date:r.date,shift:r.shift,end:r.out,reason:reason||'Worked overtime (approved)',origin:'SUPERVISOR',actor:A,autoApprove:true});reason=reason||'Worked overtime (approved)'}
+   else{setField(r,'out',a.time??r.e,src,A,reason||'Left at shift end',a.note);reason=reason||'Left at shift end'}break;
+  case'EX-06':if(a.time!=null&&a.time!==r.out)setField(r,'out',a.time,src,A,reason,a.note);else{r.mark='EARLY_LEAVE';reason=reason||'Early leave – permitted'}break;
+  case'EX-07':if(a.time!=null&&a.time!==r.out)setField(r,'out',a.time,src,A,reason,a.note);break;
+  case'EX-09':
+   if(a.mark==='PRESENT'){if(a.inTime==null||a.time==null)throw new Error('Enter check-in and checkout');setField(r,'in',a.inTime,src,A,reason||'Device fault',a.note);setField(r,'out',a.time,src,A,reason||'Device fault',a.note);r.mark='PRESENT';reason=reason||'Device fault'}
+   else{r.mark=a.mark||'ABSENT';audit(A,'attendance_record',r.id,'mark','status','',r.mark,reason);reason=reason||(r.mark==='ABSENT'?'Absent':'Rest day')}break;
+  case'EX-05':
+   if(a.shift){const ent={emp:r.emp,date:r.date,shift:a.shift,src:'MANUAL',rest:false};S.roster.push(ent);(IX.r[r.emp]=IX.r[r.emp]||[]).push(ent);audit(A,'roster_entry',r.emp+'|'+r.date,'create','shift_code','',a.shift,reason||'Assigned by supervisor');reason=reason||'Shift assigned'}
+   else{r.mark='REJECTED';reason=reason||'Rejected'}break;
+  case'EX-10':if(a.useDevice){setField(r,x.field,x.devVal,'HR',A,reason||'Data correction by HR',a.note)}reason=reason||(a.useDevice?'Device value accepted':'Human value kept');break;
+  case'EX-08':
+   if(a.mapTo){S.empMap[x.emp]=a.mapTo;audit(A,'employee_map',x.emp,'map','employee_no','',a.mapTo,reason);reindex();processEmp(a.mapTo);reason=reason||'Mapped to '+a.mapTo}
+   else{for(const p of S.punches)if(p.emp===x.emp)p.ignored=true;audit(A,'raw_punch',x.emp,'ignore','','','',reason);reason=reason||'Ignored'}break;
+ }
+ x.resolved=a.time??null;x.by=actor.id;x.reason=reason;x.note=a.note||x.note;
+ if(!ACTIVE.includes(x.state))transition(x,'REOPENED',A,'Override');
+ transition(x,'RESOLVED',A,reason);
+ if(r){r.resolvedBy=src;queueWB(r);processEmp(r.emp)}
+ return x;
+}
+function bulkResolve(ids,actor){
+ const done=[],fail=[];
+ for(const id of ids){try{const x=S.exs[id];resolveEx(id,{time:x.sugg,reason:'Left at shift end',note:'Bulk resolve to shift end'},{...actor,ch:'app'});done.push(id)}catch(e){fail.push([id,e.message])}}
+ return{done,fail};
+}
+function reopenEx(id,actor,reason){const x=S.exs[id];if(!reason)throw new Error('Reason required');const r=S.recs[x.rec];if(r&&r.locked)throw new Error('Period locked');transition(x,'REOPENED',actor,reason);x.closed=null;transition(x,'NOTIFIED',actor,'Back to queue');return x}
+function reassignEx(id,to,actor,reason){const x=S.exs[id];if(!reason)throw new Error('Reason required');audit(actor,'attendance_exception',id,'reassign','owner_user_id',user(x.owner).name,user(to).name,reason);x.owner=to;return x}
+
+/* ---------- write-back ---------- */
+function payload(r){const x=(IX.x[r.id]||[]).filter(x=>CLOSED.includes(x.state)).pop();
+ return{employee_id:r.emp,shift_date:r.date,shift_code:r.shift,check_in:r.in?dt(r.in):null,checkout:r.out?dt(r.out):null,worked_minutes:r.worked,ot_minutes:r.ot,ot_approval_ref:r.otRef,source:r.outSrc||r.inSrc,reason_code:x?x.reason:'',aeas_record_id:r.id,status:r.mark||undefined}}
+function queueWB(r){
+ r.wb=true;const p=payload(r);let j=S.wb[r.id];
+ if(j&&JSON.stringify(j.payload)===JSON.stringify(p)&&j.status!=='FAILED')return;
+ if(!j)j=S.wb[r.id]={id:'WB-'+(++S.seq.w),rec:r.id,created:S.now};
+ Object.assign(j,{payload:p,status:'QUEUED',attempts:0,next:S.now,err:'',ref:j.ref||null});
+}
+function writeback(force){
+ for(const j of Object.values(S.wb)){
+  if(!(j.status==='QUEUED'||j.status==='RETRY'))continue;if(!force&&j.next>S.now)continue;
+  j.attempts++;j.last=S.now;
+  const xs=IX.x[j.rec]||[];
+  if(S.hrisUp){j.status='ACCEPTED';j.ref=j.ref||'HRIS-'+(70000+ +j.id.slice(3));j.err='';
+   for(const x of xs)if(x.state==='RESOLVED'||x.state==='AUTO_CLOSED'||x.state==='WRITE_BACK_FAILED')transition(x,'WRITTEN_BACK',{id:'writeback',type:'SYSTEM',ch:'job'},j.ref)}
+  else{j.err='HRIS unreachable: connection timed out';
+   if(j.attempts>=cfg('writeback.max_attempts')){j.status='FAILED';for(const x of xs)if(x.state==='RESOLVED'||x.state==='AUTO_CLOSED')transition(x,'WRITE_BACK_FAILED',{id:'writeback',type:'SYSTEM',ch:'job'},j.err)}
+   else{j.status='RETRY';j.next=S.now+2**(j.attempts-1)*5*MIN}}
+ }
+}
+function retryFailed(actor){let n=0;for(const j of Object.values(S.wb))if(j.status==='FAILED'){j.status='QUEUED';j.attempts=0;j.next=S.now;n++}audit(actor,'writeback_job','*','retry','','','',`${n} jobs`);return n}
+
+/* ---------- pay periods ---------- */
+const periodOf=date=>S.periods.find(p=>date>=p.start&&date<=p.end);
+function readiness(pid){
+ const p=S.periods.find(x=>x.id===pid),recs=Object.values(S.recs).filter(r=>!r.void&&r.date>=p.start&&r.date<=p.end&&r.s<=S.now);
+ const ids=new Set(recs.map(r=>r.id)),xs=Object.values(S.exs).filter(x=>ids.has(x.rec));
+ const open=xs.filter(x=>ACTIVE.includes(x.state));
+ return{p,recs,complete:recs.filter(r=>['COMPLETE','LOCKED','ABSENT','OFF'].includes(recStatus(r))).length,open,
+  autoClosable:open.filter(x=>x.type==='EX-01'||x.type==='EX-03'),blocking:open.filter(x=>x.type!=='EX-01'&&x.type!=='EX-03'),
+  failed:Object.values(S.wb).filter(j=>ids.has(j.rec)&&j.status==='FAILED'),queued:Object.values(S.wb).filter(j=>ids.has(j.rec)&&(j.status==='QUEUED'||j.status==='RETRY'))}
+}
+function lockPeriod(pid,actor){
+ const p=S.periods.find(x=>x.id===pid);if(p.status==='LOCKED')throw new Error('Already locked');
+ p.status='LOCKING';audit(actor,'pay_period',pid,'lock start','status','OPEN','LOCKING');
+ let R=readiness(pid);for(const x of R.autoClosable)autoClose(x,'Period lock by HR (BR-20, FR-904)');
+ R=readiness(pid);
+ if(R.blocking.length){p.status='OPEN';audit(actor,'pay_period',pid,'lock blocked','status','LOCKING','OPEN','',R.blocking.length+' items need HR');return{ok:false,blocking:R.blocking}}
+ writeback(true);
+ for(const r of R.recs)r.locked=true;
+ p.status='LOCKED';p.lockedAt=S.now;p.lockedBy=actor.id;audit(actor,'pay_period',pid,'lock','status','LOCKING','LOCKED');
+ return{ok:true,n:R.recs.length};
+}
+function adjust(rid,f,val,reason,note,actor){
+ const r=S.recs[rid];if(!reason)throw new Error('Reason required (BR-22)');
+ const p=periodOf(r.date),nx=S.periods[S.periods.indexOf(p)+1];
+ const a={id:'ADJ-'+(S.adj.length+1),rec:rid,field:f,old:r[f],val,reason,note,by:actor.id,at:S.now,into:nx?nx.id:'next'};
+ S.adj.push(a);audit(actor,'adjustment',a.id,'create',f,r[f]?dt(r[f]):'',dt(val),reason,'Carried into '+a.into);
+ return a;
+}
+
+/* ---------- jobs ---------- */
+function tick(){
+ const now=S.now,dirty=new Set();
+ for(const p of S.punches)if(p.recv>S.lastIngest&&p.recv<=now)dirty.add(S.empMap[p.emp]||p.emp);
+ S.lastIngest=now;S.jobs.ingest=now;
+ const sweep=Math.floor(now/(30*MIN))!==Math.floor((now-5*MIN)/(30*MIN));
+ for(const no of(sweep?S.emps.map(e=>e.no):[...dirty]))if(IX.emp[no])processEmp(no);
+ S.jobs.evaluate=now;
+ detect();S.jobs.detect=now;
+ releaseQueued();S.jobs.notify=now;
+ escalate();S.jobs.escalate=now;
+ writeback();S.jobs.writeback=now;
+}
+function runTo(target,onStep){
+ while(S.now<target){
+  S.now=Math.min(S.now+cfg('ingest.interval_minutes')*MIN,target);
+  if(S.bots)bots();
+  tick();if(onStep)onStep();
+ }
+}
+// history actors: simulate realistic past behaviour before the demo starts
+function bots(){
+ const now=S.now,rnd=S.rng;
+ for(const x of Object.values(S.exs)){
+  if(x.bot||!ACTIVE.includes(x.state))continue;
+  if(x.detected>S.start-3*HR){x.bot=true;continue}
+  x.bot=true;const r=S.recs[x.rec];if(!r)continue;
+  let t=x.detected,k=rnd();
+  if(quiet(t))t=Math.floor((t+DAY-cfg('notify.quiet_end')*HR)/DAY)*DAY+cfg('notify.quiet_end')*HR+DAY*0;
+  if(x.type==='EX-01'||x.type==='EX-03'){
+   if(k<.55)S.botQ.push({t:t+(10+rnd()*40)*MIN,f:'reply',x:x.id,v:'1'});
+   else if(k<.7){const c=(r.e+(45+Math.floor(rnd()*6)*15)*MIN);S.botQ.push({t:t+(15+rnd()*30)*MIN,f:'reply',x:x.id,v:'2 '+tm(c).replace(':','')});S.botQ.push({t:t+(2+rnd()*3)*HR,f:'approve',x:x.id})}
+   else if(k<.9)S.botQ.push({t:t+(1+rnd()*5)*HR,f:'sup',x:x.id});
+  }else if(x.type!=='EX-08'&&x.type!=='EX-10'&&k<.85)S.botQ.push({t:t+(1+rnd()*6)*HR,f:'sup',x:x.id});
+  else if(k<.85)S.botQ.push({t:t+(2+rnd()*8)*HR,f:'hr',x:x.id});
+ }
+ const due=S.botQ.filter(b=>b.t<=now&&b.t<S.start);S.botQ=S.botQ.filter(b=>!(b.t<=now));
+ for(const b of due){const x=S.exs[b.x];if(!ACTIVE.includes(x.state))continue;const r=S.recs[x.rec];
+  try{
+   if(b.f==='reply')handleReply(emp(x.emp).mobile,b.v);
+   else if(b.f==='approve'){const c=claimOT(x);resolveEx(x.id,{time:x.claim||x.sugg,reason:x.claim&&x.claim!==x.sugg?'Worked overtime (approved)':'',ot:'approve'},{...user(x.owner),ch:'app'})}
+   else if(b.f==='sup'){const a={reason:''};
+    if(x.type==='EX-09'){a.mark=rnd()<.7?'ABSENT':'OFF'}
+    else if(x.type==='EX-04'){a.ot=rnd()<.5?'approve':null;a.time=a.ot?null:r.e}
+    else if(x.type==='EX-02'){a.time=r.s-5*MIN;a.reason='Device fault'}
+    else if(x.type==='EX-05'){a.shift=null}
+    else a.time=x.sugg;
+    resolveEx(x.id,a,{...user(x.owner),ch:'app'})}
+   else if(b.f==='hr'){resolveEx(x.id,x.type==='EX-08'?{reason:'Ignored – test card'}:{useDevice:false,reason:'Data correction by HR'},user('U-DILANI'))}
+  }catch(e){}
+ }
+}
+
+/* ---------- scenario ---------- */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NAMES=['Sunil Bandara','Chaminda Rathnayake','Pradeep Kumara','Mohamed Rizwan','Lahiru Madushanka','Saman Wijesinghe','Rajendran Murugan','Nuwan Dissanayake','Asanka Herath','Kamal Gunawardena','Thilina Jayawardena','Selvam Arumugam',
+ 'Dinesh Priyantha','Mahesh Ekanayake','Faizal Hameed','Upul Senanayake','Gayan Pathirana','Kumaran Sivakumar','Janaka Ranasinghe','Roshan Abeysekara','Ishara Weerasinghe','Ajith Karunaratne','Ravi Shankar','Sampath Liyanage',
+ 'Nalin Wickramasinghe','Ibrahim Nazeer','Chathura Gamage','Prasanna Kodithuwakku','Vijay Ganesan','Sandun Perera','Harsha Bandara','Ashan Fonseka','Murali Thevarajah','Damith Samarasinghe','Buddhika Jayalath','Anton Fernando'];
+const TAMIL=new Set([3,6,11,14,17,22,25,28,32]);
+function newState(){
+ const rng=mulberry(20261214);
+ S={v:1,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start:Date.UTC(2026,11,14,15,20),lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
+  types:Object.fromEntries(Object.keys(EXT).map(k=>[k,true])),tpl:JSON.parse(JSON.stringify(TPL)),reasons:REASONS.slice(),
+  warehouses:[{code:'WH-PEL',name:'Peliyagoda warehouse'},{code:'WH-KEL',name:'Kelaniya warehouse'}],
+  devices:[{code:'PEL-G1-IN',wh:'WH-PEL',gate:'Main gate',dir:'IN',vendor:'Biometric terminal',tol:120},{code:'PEL-G1-OUT',wh:'WH-PEL',gate:'Main gate',dir:'OUT',vendor:'Biometric terminal',tol:120},{code:'KEL-G1',wh:'WH-KEL',gate:'Gate 1',dir:null,vendor:'Biometric terminal',tol:120},{code:'KEL-G2',wh:'WH-KEL',gate:'Loading bay',dir:null,vendor:'Biometric terminal',tol:120}],
+  teams:[{id:'T-A',wh:'WH-PEL',name:'Alpha',sup:'U-NIMAL'},{id:'T-B',wh:'WH-PEL',name:'Bravo',sup:'U-KASUN'},{id:'T-C',wh:'WH-KEL',name:'Charlie',sup:'U-FATHIMA'}],
+  users:[{id:'U-NIMAL',name:'Nimal Perera',role:'SUPERVISOR',mobile:'+94 77 555 0101',scope:'Team Alpha · Peliyagoda'},{id:'U-KASUN',name:'Kasun Jayasuriya',role:'SUPERVISOR',mobile:'+94 77 555 0102',scope:'Team Bravo · Peliyagoda'},{id:'U-FATHIMA',name:'Fathima Rizwan',role:'SUPERVISOR',mobile:'+94 77 555 0103',scope:'Team Charlie · Kelaniya'},
+   {id:'U-DILANI',name:'Dilani Fernando',role:'HR',email:'hr.attendance@example.lk',scope:'All warehouses'},{id:'U-RUWAN',name:'Ruwan Silva',role:'MANAGER',email:'ops.manager@example.lk',scope:'All warehouses'},{id:'U-ADMIN',name:'System admin',role:'ADMIN',email:'it.admin@example.lk',scope:'All'}],
+  shifts:[{code:'MORNING',name:'Morning',start:360,end:840,brk:0,from:'2026-01-01'},{code:'EVENING',name:'Evening',start:840,end:1320,brk:0,from:'2026-01-01'},{code:'NIGHT',name:'Night',start:1320,end:360,brk:0,from:'2026-01-01'}],
+  periods:[{id:'2026-12',start:'2026-11-26',end:'2026-12-25',cutoff:Date.UTC(2026,11,25,23,59),status:'OPEN'},{id:'2027-01',start:'2026-12-26',end:'2027-01-25',cutoff:Date.UTC(2027,0,25,23,59),status:'OPEN'}],
+  emps:[],roster:[],punches:[],recs:{},exs:{},ots:[],msgs:[],wb:{},audit:[],adj:[],empMap:{},supQ:[],botQ:[],bots:true,hrisUp:true,gw:{SMS:true,WHATSAPP:true,PUSH:true,EMAIL:true},jobs:{},csvLog:[]};
+ NAMES.forEach((n,i)=>{const t=['T-A','T-B','T-C'][Math.floor(i/12)];S.emps.push({no:'E'+(1001+i),name:n,mobile:'+94 77 555 '+(2001+i),lang:TAMIL.has(i)?'ta':i%3===0?'en':'si',channel:i%2?'WHATSAPP':'SMS',wh:team(t)?team(t).wh:(t==='T-C'?'WH-KEL':'WH-PEL'),team:t,otEligible:i!==10&&i!==30,status:'ACTIVE'})});
+ for(const e of S.emps)e.wh=S.teams.find(t=>t.id===e.team).wh;
+ const shOf=i=>['MORNING','EVENING','NIGHT'][Math.floor((i%12)/4)];
+ const dates=[];for(let d=8;d<=16;d++)dates.push('2026-12-'+pad(d));
+ S.emps.forEach((e,i)=>{if(e.no==='E1024')return;dates.forEach((date,di)=>{S.roster.push({emp:e.no,date,shift:shOf(i),src:'HRIS',rest:di<6&&di===(i%6)&&!(i%12===0)})})});
+ let n=0;const P=(no,t,dir,delay)=>{const e=IX.emp?.[no]||S.emps.find(x=>x.no===no);const kel=e?e.wh==='WH-KEL':true;
+  S.punches.push({n:++n,src:'HRIS',emp:no,dev:kel?(rng()<.7?'KEL-G1':'KEL-G2'):(dir==='OUT'?'PEL-G1-OUT':'PEL-G1-IN'),t,dir:kel?null:dir,recv:t+(delay!=null?delay:(1+Math.floor(rng()*4))*MIN)})};
+ const T=(date,h,m)=>dayMs(date)+(h*60+m)*MIN;
+ const special={};
+ const D='2026-12-14',N='2026-12-15';
+ const sp=(no,f)=>special[no+'|'+D]=f;
+ sp('E1001',()=>{P('E1001',T(D,5,52),'IN');P('E1001',T(D,5,53),'IN');P('E1001',T(D,14,6),'OUT')});
+ sp('E1002',()=>P('E1002',T(D,5,55),'IN'));
+ sp('E1003',()=>P('E1003',T(D,5,58),'IN'));
+ sp('E1004',()=>{S.ots.push({id:'OT-'+(++S.seq.o),emp:'E1004',date:D,shift:'MORNING',start:T(D,14,0),end:T(D,22,0),reason:'Ship loading – vessel delayed',origin:'PLANNED',status:'APPROVED',by:'U-NIMAL',at:T(D,11,0),level:'MANAGER',appr:'U-RUWAN',apprAt:T(D,11,40),note:''});P('E1004',T(D,5,55),'IN');P('E1004',T(D,21,58),'OUT')});
+ sp('E1007',()=>P('E1007',T(D,13,54),'IN'));
+ sp('E1009',()=>{P('E1009',T(D,21,55),'IN');P('E1009',T(N,6,4),'OUT')});
+ for(const k of['E1010','E1011','E1012'])sp(k,()=>P(k,T(D,21,50+Math.floor(rng()*8)),'IN'));
+ sp('E1013',()=>{P('E1013',T(D,5,57),'IN');P('E1013',T(D,14,3),'OUT',86*MIN)});
+ sp('E1014',()=>{});
+ sp('E1015',()=>{P('E1015',T(D,5,50),'IN');P('E1015',T(D,15,40),'OUT')});
+ sp('E1018',()=>P('E1018',T(D,13,52),'IN'));
+ sp('E1025',()=>P('E1025',T(D,13,58),null));
+ sp('E1026',()=>P('E1026',T(D,5,54),null));
+ for(const date of dates){
+  if(date<'2026-12-14'||date>'2026-12-14'||true){}
+  S.emps.forEach((e,i)=>{
+   if(e.no==='E1024'){if(date<='2026-12-15'){const b=date===D?[13,50,22,10]:[13,40+Math.floor(rng()*15),22,2+Math.floor(rng()*10)];P('E1024',T(date,b[0],b[1]),'IN');P('E1024',T(date,b[2],b[3]),'OUT')}return}
+   const ro=S.roster.find(r=>r.emp===e.no&&r.date===date);if(!ro||ro.rest)return;
+   if(special[e.no+'|'+date]){special[e.no+'|'+date]();return}
+   const{s,e:en}=inst(date,ro.shift),k=rng(),late=rng()<.03?(60+rng()*120)*MIN:null;
+   const inT=s-(2+Math.floor(rng()*12))*MIN,outT=en+(1+Math.floor(rng()*14))*MIN;
+   if(k<.8){P(e.no,inT,'IN');if(rng()<.05)P(e.no,inT+MIN,'IN');P(e.no,outT,'OUT',late)}
+   else if(k<.885)P(e.no,inT,'IN');
+   else if(k<.9)P(e.no,outT,'OUT');
+   else if(k<.92){}
+   else if(k<.96){P(e.no,inT,'IN');P(e.no,en+(45+Math.floor(rng()*75))*MIN,'OUT')}
+   else{const oe=en+(2+Math.floor(rng()*2))*HR;S.ots.push({id:'OT-'+(++S.seq.o),emp:e.no,date,shift:ro.shift,start:en,end:oe,reason:'Planned overtime – stock count',origin:'PLANNED',status:'APPROVED',by:S.teams.find(t=>t.id===e.team).sup,at:s-2*HR,level:'SUPERVISOR',appr:S.teams.find(t=>t.id===e.team).sup,apprAt:s-2*HR,note:''});P(e.no,inT,'IN');P(e.no,oe-Math.floor(rng()*10)*MIN,'OUT')}
+  });
+ }
+ P('E9999',T(D,12,30),null);S.punches[S.punches.length-1].dev='KEL-G1';
+ S.rng=rng;
+ reindex();
+ S.now=Date.UTC(2026,11,8,0,0);S.lastIngest=S.now;
+ runTo(S.start);
+ S.bots=false;S.botQ=[];delete S.rng;
+ return S;
+}
+function loadState(o){S=o;reindex();for(const k of Object.keys(TPL))if(!S.tpl[k])S.tpl[k]=JSON.parse(JSON.stringify(TPL[k]))}
+if(typeof module!=='undefined')module.exports={get S(){return S},newState,runTo,tick,handleReply,resolveEx,bulkResolve,lockPeriod,readiness,parseReply,recStatus,createOT,approveOT,retryFailed,dt,tm,MIN,HR,DAY,EXT,processEmp,setHris:v=>S.hrisUp=v};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='aeas-state-v1',UKEY='aeas-ui-v1';
+let U={who:'U-NIMAL',view:'',lang:'en',sel:[],phone:null,f:{},tlEmp:'E1003',rep:'R-01',teamDate:null,otDate:null};
+try{Object.assign(U,JSON.parse(localStorage.getItem(UKEY)||'{}'));U.sel=[]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(UKEY,JSON.stringify({...U,sel:[]}))}catch(e){}}
+const me=()=>user(U.who);
+const role=()=>me().role;
+const L10={
+ en:{open:'Open items',overdue:'Overdue',claims:'Worker claims',accept:'Accept',edit:'Details',selall:'Select all on this shift',bulk:'Set to shift end',sugg:'Suggested',cin:'Checked in',says:'Worker says',left:'left',clear:'All clear',clear2:'No attendance items are waiting for you.',sel:'selected'},
+ si:{open:'විවෘත අයිතම',overdue:'ප්‍රමාදයි',claims:'සේවක ඉල්ලීම්',accept:'පිළිගන්න',edit:'විස්තර',selall:'මෙම මුරයේ සියල්ල තෝරන්න',bulk:'තෝරාගත් ඒවා මුර අවසානයට සකසන්න',sugg:'යෝජිත',cin:'පැමිණි වේලාව',says:'සේවකයා පවසයි',left:'ඉතිරි',clear:'කිසිවක් ඉතිරි නැත',clear2:'ඔබ වෙනුවෙන් කිසිදු පැමිණීමේ අයිතමයක් බලා සිටින්නේ නැත.',sel:'තෝරා ඇත'},
+ ta:{open:'திறந்த பதிவுகள்',overdue:'தாமதம்',claims:'தொழிலாளர் கோரிக்கைகள்',accept:'ஏற்கவும்',edit:'விவரங்கள்',selall:'இந்த ஷிப்டில் அனைத்தையும் தேர்வு',bulk:'தேர்ந்தவற்றை ஷிப்ட் முடிவுக்கு அமை',sugg:'பரிந்துரை',cin:'வருகை நேரம்',says:'தொழிலாளர் கூறுவது',left:'மீதம்',clear:'நிலுவை இல்லை',clear2:'உங்களுக்காக எந்த வருகை பதிவும் காத்திருக்கவில்லை.',sel:'தேர்வு'}};
+const t=k=>(L10[U.lang]||L10.en)[k]||L10.en[k];
+const VIEWS=[
+ {id:'queue',l:'My queue',r:['SUPERVISOR']},
+ {id:'console',l:'Exceptions',r:['HR','MANAGER']},
+ {id:'overtime',l:'Overtime',r:['SUPERVISOR','MANAGER','HR']},
+ {id:'team',l:'Team attendance',r:['SUPERVISOR','MANAGER','HR']},
+ {id:'timeline',l:'Worker timeline',r:['HR','ADMIN']},
+ {id:'cutoff',l:'Cut-off',r:['HR']},
+ {id:'writeback',l:'Write-back',r:['HR','ADMIN']},
+ {id:'dashboard',l:'Dashboard',r:['SUPERVISOR','HR','MANAGER']},
+ {id:'reports',l:'Reports',r:['HR','MANAGER']},
+ {id:'master',l:'Master data',r:['ADMIN']},
+ {id:'settings',l:'Settings',r:['ADMIN']},
+ {id:'users',l:'Users',r:['ADMIN']},
+ {id:'health',l:'Integration health',r:['ADMIN','HR']},
+ {id:'audit',l:'Audit log',r:['HR','ADMIN']},
+ {id:'phone',l:'Worker phone',s:'Phone',r:['SUPERVISOR']},
+ {id:'sim',l:'Simulator',s:'Simulator',r:['SUPERVISOR','HR','MANAGER','ADMIN']},
+];
+const ICON={queue:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',console:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',overtime:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3',team:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a3.5 3.5 0 0 1 0 7M22 21c0-3-2-5-4-5.5',timeline:'M6 3v18M6 6h12M6 12h9M6 18h12',cutoff:'M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4',writeback:'M12 16V4M8 8l4-4 4 4M4 20h16',dashboard:'M5 20V11M12 20V4M19 20v-6',reports:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',master:'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',users:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',health:'M3 12h4l3-8 4 16 3-8h4',audit:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',sim:'M7 4l13 8-13 8z',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'};
+const SHORT={queue:'Queue',console:'Exceptions',overtime:'Overtime',team:'Team',timeline:'Timeline',cutoff:'Cut-off',writeback:'Write-back',dashboard:'Dashboard',reports:'Reports',master:'Master',settings:'Settings',users:'Users',health:'Health',audit:'Audit'};
+const allowed=()=>VIEWS.filter(v=>v.r.includes(role()));
+const home=()=>({SUPERVISOR:'queue',HR:'console',MANAGER:'dashboard',ADMIN:'settings'})[role()];
+const toast=(m,ms=3200)=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)};
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const typeChip=x=>`<span class="chip" title="${esc(EXT[x.type].n)}">${esc(x.type)} · ${esc(EXT[x.type].n)}</span>`;
+const stLabel=s=>s.replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());
+const stChip=s=>{const c={RESOLVED:'ok',WRITTEN_BACK:'ok',AUTO_CLOSED:'warn',ESCALATED:'bad',WRITE_BACK_FAILED:'bad',CANCELLED:'',NOTIFIED:'',OPEN:'',WORKER_RESPONDED:'warn',REOPENED:'warn',COMPLETE:'ok',EXCEPTION:'bad',LOCKED:'',ABSENT:'warn',OFF:'',ACCEPTED:'ok',QUEUED:'',RETRY:'warn',FAILED:'bad',APPROVED:'ok',PENDING:'warn',REJECTED:'bad',DELIVERED:'ok',RECEIVED:'ok'}[s]??'';return`<span class="chip ${c}">${esc(stLabel(s))}</span>`};
+function slaChip(x){
+ if(!ACTIVE.includes(x.state))return stChip(x.state);
+ const left=x.sla-S.now;
+ if(x.state==='ESCALATED')return`<span class="chip bad"><span class="dot"></span>Escalated · ${esc(dur((S.now-x.base)/MIN))} old</span>`;
+ if(left<0)return`<span class="chip bad"><span class="dot"></span>${t('overdue')} ${esc(dur(-left/MIN))}</span>`;
+ if(left<HR)return`<span class="chip warn"><span class="dot"></span>${esc(dur(left/MIN))} ${t('left')}</span>`;
+ return`<span class="chip ok"><span class="dot"></span>${esc(dur(left/MIN))} ${t('left')}</span>`;
+}
+const shiftLbl=r=>r&&r.shift?`${shiftDef(r.shift).name} · ${wdd(dayMs(r.date))} · ${tm(r.s)}–${tm(r.e)}`:r?`Unrostered · ${wdd(dayMs(r.date))}`:'No shift';
+const scopeEmps=()=>{const u=me();if(u.role==='SUPERVISOR')return S.emps.filter(e=>team(e.team).sup===u.id);return S.emps};
+const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
+async function copy(text,what){try{await navigator.clipboard.writeText(text);toast((what||'Data')+' copied. Paste it into Excel.')}catch(e){openDlg(`<div class="dh"><h2>Copy ${esc(what||'data')}</h2><button class="x" data-act="close" aria-label="Close">×</button></div><p class="mute">Your browser blocked the clipboard. Select all and copy:</p><textarea id="cpy" style="min-height:300px">${esc(text)}</textarea>`);$('#cpy').select()}}
+function openDlg(h){$('#dlg').innerHTML=h;$('#modal').classList.add('on');const f=$('#dlg').querySelector('input,select,textarea,button.p');if(f)setTimeout(()=>f.focus(),30)}
+function closeDlg(){$('#modal').classList.remove('on');$('#dlg').innerHTML=''}
+function act(fn,okMsg){try{const r=fn();save();render();if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);return r}catch(e){toast(e.message,4500);return null}}
+
+/* ---------- header / nav ---------- */
+function renderTop(){
+ const d=new Date(S.now);$('#clk').textContent=`${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${tm(S.now)}`;
+ $('#who').innerHTML=S.users.map(u=>`<option value="${u.id}"${u.id===U.who?' selected':''}>${esc(u.name)} — ${esc({SUPERVISOR:'Supervisor',HR:'HR operator',MANAGER:'Ops manager',ADMIN:'Admin'}[u.role])}</option>`).join('');
+ const n=role()==='SUPERVISOR'?openFor(U.who).length:Object.values(S.exs).filter(x=>ACTIVE.includes(x.state)).length;
+ $('#nav').innerHTML=allowed().map(v=>`<a href="#${v.id}"${v.id===U.view?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[v.id]||ICON.queue}"/></svg><span class="ll">${esc(v.l)}</span><span class="sl">${esc(v.s||SHORT[v.id]||v.l)}</span>${(v.id==='queue'||v.id==='console')&&n?`<span class="n">${n}</span>`:''}</a>`).join('');
+}
+function render(){
+ if(!allowed().some(v=>v.id===U.view))U.view=home();
+ renderTop();
+ const f={queue:vQueue,console:vConsole,overtime:vOT,team:vTeam,timeline:vTimeline,cutoff:vCutoff,writeback:vWB,dashboard:vDash,reports:vReports,master:vMaster,settings:vSettings,users:vUsers,health:vHealth,audit:vAudit,sim:vSim,phone:vPhone}[U.view];
+ const y=scrollY;$('#main').innerHTML=f();scrollTo(0,y);
+ const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
+}
+
+/* ---------- supervisor queue ---------- */
+function cardActs(x,r){
+ const o=r&&r.shift?otFor(r.emp,r.date,r.shift):null,c=x.rec&&claimOT(x);
+ const b=(a,l,p)=>`<button class="btn s${p?' p':''}" data-act="${a}" data-id="${x.id}">${l}</button>`;
+ let h='';
+ if(x.type==='EX-01'||x.type==='EX-03'){
+  if(x.claim&&x.claim!==x.sugg){h+=b('claim',`Approve ${tm(x.claim)}${c&&c.status==='PENDING'?' + OT '+dur((x.claim-(x.type==='EX-03'?x.sugg:r.e))/MIN):''}`,1)+b('accept',`Shift end ${tm(x.sugg)}`)}
+  else h+=b('accept',`${t('accept')} ${tm(x.sugg)}`,1);
+ }else if(x.type==='EX-02')h+=b('accept',`Check-in ${tm(x.sugg)}`,1);
+ else if(x.type==='EX-04')h+=b('otapp',`Approve OT ${dur((r.out-r.e)/MIN)}`,1)+b('accept',`Normal end ${tm(r.e)}`);
+ else if(x.type==='EX-09')h+=b('absent','Absent',1)+b('off','Rest day')+b('edit','Present…');
+ else if(x.type==='EX-06'||x.type==='EX-07')h+=b('accept','Confirm as recorded',1);
+ return h+b('edit',t('edit'));
+}
+function cardFacts(x,r){
+ if(!r)return`<div class="facts"><span>${esc(x.note)}</span></div>`;
+ const f=[];
+ if(r.in)f.push(`${t('cin')} <b>${tm(r.in)}</b>`);
+ if(r.out)f.push(`Out <b>${tm(r.out)}</b>${r.outSrc!=='DEVICE'?' <span class="pill">'+esc(r.outSrc.toLowerCase().replace('_',' '))+'</span>':''}`);
+ if(x.sugg!=null&&x.type!=='EX-06'&&x.type!=='EX-07')f.push(`${t('sugg')} <b>${dt(x.sugg)}</b>`);
+ if(x.claim)f.push(`<span class="claim">${t('says')} <b>${tm(x.claim)}</b></span>`);
+ if(x.type==='EX-09')f.push('No punches at either gate');
+ if(x.type==='EX-04')f.push(`${dur((r.out-r.e)/MIN)} past shift end, no approved OT`);
+ if(x.note&&(x.type==='EX-10'||x.type==='EX-07'))f.push(esc(x.note));
+ return`<div class="facts">${f.map(s=>`<span>${s}</span>`).join('')}</div>`;
+}
+function vQueue(){
+ const xs=openFor(U.who).sort((a,b)=>a.base-b.base);
+ const groups=[];for(const x of xs){const r=S.recs[x.rec];const k=r?r.date+'|'+r.shift:'none';let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,r,xs:[]});g.xs.push(x)}
+ const od=xs.filter(x=>x.sla<S.now).length,cl=xs.filter(x=>x.claim&&x.claim!==x.sugg).length;
+ U.sel=U.sel.filter(id=>xs.some(x=>x.id===id));
+ const bulkable=x=>(x.type==='EX-01'||x.type==='EX-03')&&!(x.claim&&x.claim!==x.sugg);
+ const q=groups.map(g=>{const bk=g.xs.filter(bulkable);return`<section class="grp"><div class="gh"><h3>${esc(shiftLbl(g.r))}</h3><span class="chip">${g.xs.length}</span>${bk.length>1?`<button class="btn s" data-act="selgrp" data-k="${esc(g.k)}">${t('selall')}</button>`:''}</div>
+ <div class="cards">${g.xs.map(x=>{const r=S.recs[x.rec],e=emp(x.emp),sel=U.sel.includes(x.id);return`<article class="card${sel?' sel':''}">
+  <div class="av">${esc(e?ini(e.name):'?')}${bulkable(x)?`<input type="checkbox" data-act="sel" data-id="${x.id}" ${sel?'checked':''} aria-label="Select ${esc(e?e.name:x.emp)}">`:''}</div>
+  <div class="ct"><b>${esc(e?e.name:'Unknown ID '+x.emp)}</b><span class="mute">${esc(x.emp)}</span>${typeChip(x)}${slaChip(x)}</div>
+  ${cardFacts(x,r)}<div class="acts">${cardActs(x,r)}</div></article>`}).join('')}</div></section>`}).join('');
+ const phone=phoneHTML();
+ return`<div class="head"><div><h1>${esc(me().name.split(' ')[0])}'s queue</h1><p>${esc(me().scope)}. Tap <b>${t('accept')}</b> when the worker left at the suggested time, or open details to enter another time.</p></div>
+ <div class="seg" role="radiogroup" aria-label="Language">${[['en','English'],['si','සිංහල'],['ta','தமிழ்']].map(([k,l])=>`<label><input type="radio" name="lang" data-act="lang" value="${k}"${U.lang===k?' checked':''}>${l}</label>`).join('')}</div></div>
+ <div class="qwrap"><div>
+ <a class="mphone" href="#phone"><span><b>Demo:</b> play the worker and reply to the text message</span><span class="btn s">Worker phone</span></a>
+ <div class="sum"><div class="${xs.length?'hot':''}"><b>${xs.length}</b>${t('open')}</div><div class="${od?'hot':''}"><b>${od}</b>${t('overdue')}</div><div><b>${cl}</b>${t('claims')}</div><div><b>${pendingOTFor(me()).length}</b>OT approvals</div></div>
+ ${xs.length?q:`<div class="panel empty"><b>${t('clear')}</b>${t('clear2')}<p class="note">Advance the clock to the end of the next shift to see new items arrive.</p></div>`}
+ ${U.sel.length?`<div class="bulk"><b>${U.sel.length} ${t('sel')}</b><button class="btn s" data-act="selnone" style="background:transparent;color:#fff;border-color:#666">Clear</button><button class="btn s p" data-act="bulk">${t('bulk')}</button></div>`:''}
+ </div><aside>${phone}</aside></div>`;
+}
+function pendingOTFor(u){return S.ots.filter(o=>o.status==='PENDING'&&o.at<=S.now&&(u.role==='SUPERVISOR'?(team(emp(o.emp).team).sup===u.id&&o.level==='SUPERVISOR'||team(emp(o.emp).team).sup===u.id&&o.level==='MANAGER'&&!o.supOk):u.role!=='ADMIN'))}
+
+/* ---------- worker phone ---------- */
+function phoneEmps(){
+ const sc=scopeEmps();
+ const withOpen=sc.filter(e=>Object.values(S.exs).some(x=>x.emp===e.no&&(x.type==='EX-01'||x.type==='EX-03')&&ACTIVE.includes(x.state)));
+ return{withOpen,rest:sc.filter(e=>!withOpen.includes(e))};
+}
+function phoneHTML(){
+ const{withOpen,rest}=phoneEmps();
+ if(!U.phone||(U.phone!=='UNKNOWN'&&!emp(U.phone)))U.phone=(withOpen[0]||rest[0]).no;
+ const e=U.phone==='UNKNOWN'?null:emp(U.phone),num=e?e.mobile:'+94 71 555 9999';
+ const ms=S.msgs.filter(m=>e?m.emp===e.no:(m.to===num||m.from===num)).slice(-30);
+ const x=e&&Object.values(S.exs).filter(x=>x.emp===e.no&&(x.type==='EX-01'||x.type==='EX-03')&&['NOTIFIED','WORKER_RESPONDED','ESCALATED','REOPENED'].includes(x.state)).sort((a,b)=>b.detected-a.detected)[0];
+ const qs=['1'];if(x){const r=S.recs[x.rec];const c=Math.min(S.now-10*MIN,x.sugg+75*MIN);if(c>r.in)qs.push('2 '+tm(c).replace(':',''))}qs.push('2 0930','hello');
+ const opt=(e2)=>`<option value="${e2.no}"${e2.no===U.phone?' selected':''}>${esc(e2.name)} · ${esc(e2.no)}</option>`;
+ return`<div class="phone" aria-label="Simulated worker phone"><div class="scr"><div class="ph"><small>Simulated worker phone · ${e?esc(e.channel==='WHATSAPP'?'WhatsApp':'SMS')+' · '+esc({en:'English',si:'Sinhala',ta:'Tamil'}[e.lang]):'SMS'}</small>
+ <select id="phoneWho" aria-label="Whose phone">${withOpen.length?`<optgroup label="Has a missing checkout">${withOpen.map(opt).join('')}</optgroup>`:''}<optgroup label="Other workers">${rest.map(opt).join('')}</optgroup><option value="UNKNOWN"${U.phone==='UNKNOWN'?' selected':''}>Unknown number</option></select><small>${esc(num)}</small></div>
+ <div class="chat" id="chat">${ms.length?ms.map(m=>`<div class="bub${m.dir==='IN'?' me':''}">${esc(m.body)}<small>${dt(m.dir==='IN'?m.at:(m.sent||m.at))}${m.dir==='OUT'?' · '+esc(stLabel(m.status)):''}</small></div>`).join(''):'<p class="mute" style="text-align:center;font-size:14px">No messages yet.</p>'}</div>
+ <div class="qr">${qs.map(q=>`<button data-act="qr" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <form class="cmp" data-form="reply"><input type="text" id="replyTxt" placeholder="Reply as the worker" aria-label="Reply text" autocomplete="off"><button aria-label="Send">➤</button></form></div></div>`;
+}
+
+/* ---------- exception detail ---------- */
+function exTimeline(x){
+ const r=S.recs[x.rec],ev=[];
+ if(r){for(const p of S.punches.filter(p=>p.rec===r.id||(r.punches.includes(p.n)))){ev.push([p.t,`Punch ${p.dir||''} at ${esc(p.dev)}${p.dup?' <span class="pill">duplicate</span>':''}${p.recv-p.t>15*MIN?` <span class="pill">arrived ${tm(p.recv)}</span>`:''}`,1])}
+  ev.push([r.s,`Shift starts${r.inferred?' (inferred, BR-03)':''}`]);ev.push([r.e,'Shift ends']);
+  const o=otFor(r.emp,r.date,r.shift);if(o)ev.push([o.end,`Approved OT ends (${esc(o.id)})`]);}
+ for(const m of S.msgs.filter(m=>m.ex===x.id))ev.push([m.dir==='IN'?m.at:m.at,`${m.dir==='IN'?'Worker replied':'Message to worker'} (${esc(m.ch)}): “${esc(m.body.length>90?m.body.slice(0,90)+'…':m.body)}”`]);
+ for(const[ts,st,who]of x.hist)ev.push([ts,`State → <b>${esc(stLabel(st))}</b> by ${esc(user(who)?user(who).name:who)}`]);
+ ev.sort((a,b)=>a[0]-b[0]);
+ return`<ul class="tl">${ev.map(e=>`<li class="${e[2]?'k':''}"><time>${dt(e[0])}</time>${e[1]}</li>`).join('')}</ul>`;
+}
+function timeField(id,label,ref,val){return`<label class="f">${label}<input type="time" id="${id}" value="${val!=null?tm(val):''}" data-ref="${ref}" data-act="tprev"><small id="${id}-d">${val!=null?wdd(val):''}</small></label>`}
+function readTime(id){const el=$('#'+id);if(!el||!el.value)return null;const[h,m]=el.value.split(':').map(Number);return atNear(+el.dataset.ref,h*60+m)}
+function reasonSel(){return`<label class="f">Reason (required if the time differs from the suggestion)<select id="f-reason"><option value="">—</option>${S.reasons.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>`}
+function openEx(id){
+ const x=S.exs[id],r=S.recs[x.rec],e=emp(x.emp),hr=role()==='HR',c=x.rec&&claimOT(x);
+ const active=ACTIVE.includes(x.state);
+ let form='';
+ if(active||hr){
+  const ref=r?r.e:S.now;
+  const tf=(lbl,v)=>timeField('f-time',lbl,ref,v);
+  switch(x.type){
+   case'EX-01':case'EX-03':form=tf('Checkout time',x.claim||x.sugg)+reasonSel()+`<label class="f">Overtime<select id="f-ot"><option value="">Decide from the time</option><option value="approve">Approve OT beyond shift end</option><option value="reject">Reject OT claim</option></select></label>`;break;
+   case'EX-02':form=timeField('f-time','Check-in time',r.s,x.sugg)+reasonSel();break;
+   case'EX-04':form=`<label class="f">Decision<select id="f-ot"><option value="approve">Approve as OT (out ${tm(r.out)})</option><option value="">Confirm normal end ${tm(r.e)}</option></select></label>`+reasonSel();break;
+   case'EX-06':case'EX-07':form=tf('Checkout time',r.out)+reasonSel();break;
+   case'EX-09':form=`<label class="f">Outcome<select id="f-mark"><option value="ABSENT">Absent</option><option value="OFF">Rest day / off</option><option value="PRESENT">Present (enter times)</option></select></label>`+timeField('f-in','Check-in (if present)',r.s,null)+timeField('f-time','Checkout (if present)',r.e,null)+reasonSel();break;
+   case'EX-05':form=`<label class="f">Assign shift<select id="f-shift"><option value="">Reject these punches</option>${S.shifts.map(s=>`<option value="${s.code}">${esc(s.name)} ${tm(s.start*MIN)}–${tm(s.end*MIN)}</option>`).join('')}</select></label>`+reasonSel();break;
+   case'EX-10':form=`<label class="f">Decision<select id="f-dev"><option value="">Keep the ${esc(r[x.field+'Src']||'').toLowerCase()} value ${tm(r[x.field])}</option><option value="1">Use the device value ${tm(x.devVal)}</option></select></label>`+reasonSel();break;
+   case'EX-08':form=`<label class="f">Map to employee<select id="f-map"><option value="">Ignore these punches</option>${S.emps.map(e2=>`<option value="${e2.no}">${esc(e2.no)} · ${esc(e2.name)}</option>`).join('')}</select></label>`+reasonSel();break;
+  }
+  form+=`<label class="f" style="grid-column:1/-1">Note<input type="text" id="f-note" autocomplete="off"></label>`;
+ }
+ const hrTools=hr?`<details style="margin-top:14px"><summary>HR actions: reassign or reopen</summary><div class="grid g2" style="margin-top:10px">
+  <label class="f">Reassign to<select id="h-to">${S.users.filter(u=>u.role==='SUPERVISOR'||u.role==='HR').map(u=>`<option value="${u.id}"${u.id===x.owner?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+  <label class="f">HR reason (required)<input type="text" id="h-reason" autocomplete="off"></label></div>
+  <div class="row" style="margin-top:10px"><button class="btn s" data-act="reassign" data-id="${x.id}">Reassign</button>${!active&&x.state!=='CANCELLED'?`<button class="btn s" data-act="reopen" data-id="${x.id}">Reopen</button>`:''}</div></details>`:'';
+ openDlg(`<div class="dh"><div><h2>${esc(e?e.name:'Unknown ID '+x.emp)} <span class="mute" style="font-weight:500">${esc(x.emp)}</span></h2><p class="mute">${e?esc('Team '+team(e.team).name+' · '+e.mobile+' · '+(e.otEligible?'OT-eligible':'Not OT-eligible')):''}</p></div><button class="x" data-act="close" aria-label="Close">×</button></div>
+ <div class="row" style="margin-bottom:12px">${typeChip(x)}${slaChip(x)}<span class="chip">${esc(x.id)}</span><span class="chip">Owner: ${esc(user(x.owner).name)}</span></div>
+ <p><b>${esc(shiftLbl(r))}</b>${r?` · in ${tm(r.in)} (${esc(r.inSrc||'—')}) · out ${tm(r.out)} (${esc(r.outSrc||'—')})`:''}</p>
+ ${x.claim?`<p>Worker claims they left at <b>${dt(x.claim)}</b>${c?` · OT request ${esc(c.id)} ${stChip(c.status)}`:''}</p>`:''}
+ ${x.note?`<p class="mute">${esc(x.note)}</p>`:''}
+ <div class="grid g2" style="margin:14px 0">${exTimeline(x)}<div>
+ ${form?`<form data-form="resolve" data-id="${x.id}"><div class="grid g2">${form}</div><p class="err" id="f-err"></p><div class="row"><button class="btn p">${active?'Save and resolve':'Override (HR)'}</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`:`<p>Closed: ${esc(stLabel(x.state))}${x.by?' by '+esc(user(x.by)?user(x.by).name:x.by):''}${x.reason?' · '+esc(x.reason):''}</p>`}
+ ${hrTools}</div></div>`);
+}
+function submitResolve(id){
+ const x=S.exs[id],a={time:readTime('f-time'),reason:$('#f-reason')?.value||'',note:$('#f-note')?.value.trim()||''};
+ if($('#f-ot'))a.ot=$('#f-ot').value||null;
+ if(x.type==='EX-04'&&!a.ot)a.time=S.recs[x.rec].e;
+ if(x.type==='EX-09'){a.mark=$('#f-mark').value;a.inTime=readTime('f-in');if(a.mark!=='PRESENT')a.time=null}
+ if(x.type==='EX-05')a.shift=$('#f-shift').value||null;
+ if(x.type==='EX-10')a.useDevice=!!$('#f-dev').value;
+ if(x.type==='EX-08')a.mapTo=$('#f-map').value||null;
+ if(x.type==='EX-01'||x.type==='EX-03'){const end=x.type==='EX-03'?x.sugg:S.recs[x.rec].e;if(!a.ot&&a.time>end)a.ot='approve'}
+ try{resolveEx(id,a,me());closeDlg();save();render();toast(`${emp(x.emp)?emp(x.emp).name:x.emp}: resolved. Write-back queued.`)}catch(e){$('#f-err').textContent=e.message}
+}
+
+/* ---------- HR console ---------- */
+function filtered(){
+ const f=U.f,q=(f.q||'').toLowerCase();
+ return Object.values(S.exs).filter(x=>{const e=emp(x.emp),r=S.recs[x.rec];
+  if(f.state==='active'&&!ACTIVE.includes(x.state))return false;
+  if(f.state&&f.state!=='active'&&f.state!=='all'&&x.state!==f.state)return false;
+  if(!f.state&&!ACTIVE.includes(x.state))return false;
+  if(f.type&&x.type!==f.type)return false;
+  if(f.team&&(!e||e.team!==f.team))return false;
+  if(f.wh&&(!e||e.wh!==f.wh))return false;
+  if(f.sla&&!(ACTIVE.includes(x.state)&&x.sla<S.now))return false;
+  if(f.auto&&x.by!=='RULE:BR-20')return false;
+  if(f.from&&r&&r.date<f.from)return false;if(f.to&&r&&r.date>f.to)return false;
+  if(q&&!((e?e.name:'')+' '+x.emp+' '+x.id).toLowerCase().includes(q))return false;
+  return true}).sort((a,b)=>b.detected-a.detected);
+}
+function vConsole(){
+ const f=U.f,xs=filtered();
+ const sel=(id,opts,v)=>`<select id="${id}" data-act="filt">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===(v||'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ const dates=[...new Set(Object.values(S.recs).map(r=>r.date))].sort();
+ const allOpen=Object.values(S.exs).filter(x=>ACTIVE.includes(x.state));
+ return`<div class="head"><div><h1>Exception console</h1><p>Every exception across warehouses. Click a row to see its punches, messages and history, override it, or reassign it.</p></div>
+ <div class="row"><button class="btn" data-act="csvc">Copy as CSV</button></div></div>
+ <div class="sum"><div class="hot"><b>${allOpen.length}</b>Open</div><div class="${allOpen.filter(x=>x.sla<S.now).length?'hot':''}"><b>${allOpen.filter(x=>x.sla<S.now).length}</b>SLA breached</div><div><b>${allOpen.filter(x=>x.state==='ESCALATED').length}</b>Escalated</div><div><b>${Object.values(S.exs).filter(x=>x.by==='RULE:BR-20').length}</b>Auto-closed</div><div><b>${Object.values(S.wb).filter(j=>j.status==='FAILED').length}</b>Write-back failed</div></div>
+ <div class="panel" style="margin-bottom:14px"><div class="grid g4">
+ <label class="f">Search<input type="search" id="fq" data-act="filt" value="${esc(f.q||'')}" placeholder="Name, ID or X-number"></label>
+ <label class="f">State${sel('fstate',[['','Open (not closed)'],['all','All states'],...Object.keys(TRANS).map(s=>[s,stLabel(s)])],f.state)}</label>
+ <label class="f">Type${sel('ftype',[['','All types'],...Object.entries(EXT).map(([k,v])=>[k,k+' '+v.n])],f.type)}</label>
+ <label class="f">Warehouse${sel('fwh',[['','All'],...S.warehouses.map(w=>[w.code,w.name])],f.wh)}</label>
+ <label class="f">Team / supervisor${sel('fteam',[['','All'],...S.teams.map(t2=>[t2.id,t2.name+' · '+user(t2.sup).name])],f.team)}</label>
+ <label class="f">Shift date from${sel('ffrom',[['','Any'],...dates.map(d=>[d,dds(d)])],f.from)}</label>
+ <label class="f">to${sel('fto',[['','Any'],...dates.map(d=>[d,dds(d)])],f.to)}</label>
+ <div class="row" style="align-self:end"><label class="row"><input type="checkbox" id="fsla" data-act="filt"${f.sla?' checked':''}> SLA breached</label><label class="row"><input type="checkbox" id="fauto" data-act="filt"${f.auto?' checked':''}> Auto-closed</label></div>
+ </div></div>
+ <p class="mute">${xs.length} exception${xs.length===1?'':'s'}</p>
+ <div class="tw"><table class="stack"><thead><tr><th>ID</th><th>Worker</th><th>Shift</th><th>Type</th><th>State / SLA</th><th>Owner</th><th>Detected</th><th>Final</th></tr></thead><tbody>
+ ${xs.slice(0,300).map(x=>{const e=emp(x.emp),r=S.recs[x.rec];return`<tr class="click" data-act="open" data-id="${x.id}"><td>${esc(x.id)}</td><td><b>${esc(e?e.name:'Unknown')}</b><br><small>${esc(x.emp)}</small></td><td>${r?esc((r.shift?shiftDef(r.shift).name:'Unrostered')+' '+dds(r.date)):'—'}</td><td>${esc(x.type)} ${esc(EXT[x.type].n)}</td><td>${slaChip(x)}</td><td>${esc(user(x.owner).name)}</td><td>${dt(x.detected)}</td><td>${x.resolved?tm(x.resolved):''}${x.reason?'<br><small>'+esc(x.reason)+'</small>':''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No exceptions match these filters.</td></tr>'}
+ </tbody></table></div>`;
+}
+
+/* ---------- overtime ---------- */
+function vOT(){
+ const u=me(),sc=scopeEmps(),dates=[...new Set(S.roster.map(r=>r.date))].sort();
+ if(!U.otDate)U.otDate=dstr(S.now);
+ const ros=S.roster.filter(r=>r.date===U.otDate&&!r.rest&&sc.some(e=>e.no===r.emp));
+ const pend=pendingOTFor(u);
+ const hist=S.ots.filter(o=>o.at<=S.now&&sc.some(e=>e.no===o.emp)).sort((a,b)=>b.at-a.at).slice(0,60);
+ const canCreate=u.role==='SUPERVISOR'||u.role==='MANAGER';
+ return`<div class="head"><div><h1>Overtime</h1><p>Supervisors approve up to ${cfg('ot.supervisor_max_hours')} h per shift; longer OT goes to the warehouse manager (BR-18). Only approved OT reaches the HRIS as payable.</p></div></div>
+ <div class="grid g2" style="align-items:start">
+ <section class="panel"><h3>Waiting for ${u.role==='SUPERVISOR'?'you':'approval'} (${pend.length})</h3>
+ ${pend.length?`<div class="cards">${pend.map(o=>{const e=emp(o.emp),w=weeklyOT(o.emp,o.date)+(o.end-o.start)/HR;return`<div class="card" style="grid-template-columns:auto minmax(0,1fr)"><div class="av">${esc(ini(e.name))}</div><div class="ct"><b>${esc(e.name)}</b><span class="mute">${esc(o.emp)}</span>${stChip(o.status)}<span class="chip">${o.level==='MANAGER'?'Manager level':'Supervisor level'}</span></div>
+ <div class="facts"><span>${esc(shiftDef(o.shift).name)} ${esc(dds(o.date))}</span><span>Until <b>${dt(o.end)}</b></span><span>OT <b>${dur((o.end-o.start)/MIN)}</b></span><span>${esc(o.origin==='WORKER_CLAIM'?'From worker reply':'Planned')}</span>${w>cfg('ot.weekly_limit_hours')?`<span class="chip bad">Week total ${w.toFixed(1)} h over ${cfg('ot.weekly_limit_hours')} h limit</span>`:''}${o.note?`<span>${esc(o.note)}</span>`:''}</div>
+ <div class="acts"><button class="btn s p" data-act="otok" data-id="${o.id}">Approve</button><button class="btn s" data-act="otno" data-id="${o.id}">Reject</button></div></div>`}).join('')}</div>`:'<p class="mute">Nothing waiting.</p>'}
+ </section>
+ ${canCreate?`<section class="panel"><h3>Plan overtime</h3><form data-form="ot" class="grid">
+ <div class="grid g2"><label class="f">Shift date<select id="o-date" data-act="otdate">${dates.map(d=>`<option value="${d}"${d===U.otDate?' selected':''}>${esc(wdd(dayMs(d)))}</option>`).join('')}</select></label>
+ <label class="f">OT hours after shift end<select id="o-h">${[1,1.5,2,3,4,5,6,8].map(h=>`<option value="${h}"${h===2?' selected':''}>${h} h</option>`).join('')}</select></label></div>
+ <label class="f">Reason<input type="text" id="o-reason" value="Vessel loading" autocomplete="off"></label>
+ <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"><legend class="mute" style="font-size:14px">Workers rostered that day</legend><div class="grid g2" style="gap:4px 14px">
+ ${ros.map(r=>{const e=emp(r.emp);return`<label class="row" style="min-height:36px"><input type="checkbox" name="o-w" value="${r.emp}"> ${esc(e.name)} <small>${esc(shiftDef(r.shift).name)}${e.otEligible?'':' · not OT-eligible'}</small></label>`}).join('')||'<p class="mute">No one rostered.</p>'}
+ </div></fieldset><div><button class="btn p">Create OT requests</button></div></form></section>`:''}
+ </div>
+ <h2 style="margin:26px 0 10px">History</h2>
+ <div class="tw"><table class="stack"><thead><tr><th>ID</th><th>Worker</th><th>Shift</th><th>Until</th><th class="num">OT</th><th>Origin</th><th>Status</th><th>Approved by</th></tr></thead><tbody>
+ ${hist.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(emp(o.emp).name)}</td><td>${esc(shiftDef(o.shift).name+' '+dds(o.date))}</td><td>${dt(o.end)}</td><td class="num">${dur((o.end-o.start)/MIN)}</td><td>${esc(stLabel(o.origin))}</td><td>${stChip(o.status)}</td><td>${o.appr?esc(user(o.appr)?user(o.appr).name:o.appr):''}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+
+/* ---------- team attendance ---------- */
+function vTeam(){
+ const sc=scopeEmps(),dates=[...new Set(Object.values(S.recs).map(r=>r.date))].filter(d=>dayMs(d)<=S.now).sort();
+ if(!U.teamDate||!dates.includes(U.teamDate))U.teamDate=dates[dates.length-1];
+ const rows=sc.map(e=>{const rs=Object.values(S.recs).filter(r=>r.emp===e.no&&r.date===U.teamDate&&!r.void);const ro=S.roster.find(r=>r.emp===e.no&&r.date===U.teamDate);return{e,r:rs[0],ro}});
+ const cnt=s=>rows.filter(x=>x.r&&recStatus(x.r)===s).length;
+ return`<div class="head"><div><h1>Team attendance</h1><p>${esc(me().scope)}</p></div><label class="f">Shift date<select id="teamDate" data-act="teamdate">${dates.map(d=>`<option value="${d}"${d===U.teamDate?' selected':''}>${esc(wdd(dayMs(d)))}</option>`).join('')}</select></label></div>
+ <div class="sum"><div><b>${cnt('COMPLETE')+cnt('LOCKED')}</b>Complete</div><div class="${cnt('EXCEPTION')?'hot':''}"><b>${cnt('EXCEPTION')}</b>With exception</div><div><b>${cnt('OPEN')}</b>On shift / open</div><div><b>${cnt('ABSENT')}</b>Absent</div><div><b>${rows.filter(x=>x.ro&&x.ro.rest).length}</b>Rest day</div><div><b>${dur(rows.reduce((a,x)=>a+(x.r?x.r.ot:0),0))}</b>OT</div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Worker</th><th>Shift</th><th>In</th><th>Out</th><th class="num">Worked</th><th class="num">OT</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(({e,r,ro})=>`<tr><td><b>${esc(e.name)}</b> <small>${esc(e.no)}</small></td><td>${r?esc(r.shift?shiftDef(r.shift).name:'Unrostered')+(r.inferred?' <span class="pill">inferred</span>':''):ro?esc(shiftDef(ro.shift).name)+(ro.rest?' · rest':''):'—'}</td><td>${r?tm(r.in):''}</td><td>${r?tm(r.out)+(r.out&&r.outSrc!=='DEVICE'?' <span class="pill">'+esc(r.outSrc.toLowerCase().replace('_',' '))+'</span>':''):''}</td><td class="num">${r&&r.worked!=null?dur(r.worked):''}</td><td class="num">${r&&r.ot?dur(r.ot):''}</td><td>${r?stChip(recStatus(r)):ro&&ro.rest?'<span class="chip">Rest day</span>':ro&&ro.date&&inst(ro.date,ro.shift).s>S.now?'<span class="chip">Scheduled</span>':'<span class="chip">No record</span>'}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+
+/* ---------- worker timeline ---------- */
+function vTimeline(){
+ const e=emp(U.tlEmp)||S.emps[0];
+ const ev=[];
+ for(const p of(IX.p[e.no]||[]).filter(p=>p.recv<=S.now))ev.push([p.t,'Punch',`${p.dir||'no direction'} at ${esc(p.dev)}${p.dup?' · duplicate (BR-05)':''}${p.recv-p.t>15*MIN?' · arrived late at '+dt(p.recv):''}`]);
+ for(const r of Object.values(S.recs).filter(r=>r.emp===e.no&&!r.void&&r.s<=S.now))ev.push([r.s,'Record',`${esc(shiftLbl(r))} · in ${tm(r.in)} · out ${tm(r.out)} · ${esc(stLabel(recStatus(r)))}${r.ot?' · OT '+dur(r.ot):''} <button class="btn s" data-act="adj" data-id="${esc(r.id)}">${r.locked?'Adjust':'Edit'}</button>`]);
+ for(const x of Object.values(S.exs).filter(x=>x.emp===e.no))ev.push([x.detected,'Exception',`<a href="#" data-act="open" data-id="${x.id}">${esc(x.id)}</a> ${esc(x.type)} ${esc(EXT[x.type].n)} · ${esc(stLabel(x.state))}`]);
+ for(const m of S.msgs.filter(m=>m.emp===e.no))ev.push([m.at,m.dir==='IN'?'Reply':'Message',`${esc(m.ch)}: “${esc(m.body)}”`]);
+ for(const o of S.ots.filter(o=>o.emp===e.no&&o.at<=S.now))ev.push([o.at,'Overtime',`${esc(o.id)} until ${dt(o.end)} · ${esc(stLabel(o.status))}`]);
+ const ids=new Set([...Object.values(S.recs).filter(r=>r.emp===e.no).map(r=>r.id),...Object.values(S.exs).filter(x=>x.emp===e.no).map(x=>x.id)]);
+ for(const a of S.audit.filter(a=>ids.has(a.eid)&&a.entity!=='attendance_exception'||(ids.has(a.eid)&&a.action!=='state')))ev.push([a.at,'Audit',`${esc(a.action)} ${esc(a.field)} ${a.old?esc(a.old)+' → ':''}${esc(a.nw)} · ${esc(a.atype==='USER'||user(a.actor)?(user(a.actor)||{name:a.actor}).name:a.actor)}${a.reason?' · '+esc(a.reason):''}`]);
+ ev.sort((a,b)=>b[0]-a[0]);
+ const adjs=S.adj.filter(a=>a.rec.startsWith(e.no+'|'));
+ return`<div class="head"><div><h1>Worker timeline</h1><p>Raw punches, records, exceptions, messages, overtime and audit entries for one worker (FR-905).</p></div>
+ <label class="f">Worker<select id="tlEmp" data-act="tlemp">${S.emps.map(x=>`<option value="${x.no}"${x.no===e.no?' selected':''}>${esc(x.name)} · ${esc(x.no)}</option>`).join('')}</select></label></div>
+ <div class="panel" style="margin-bottom:14px"><div class="row"><div class="av" style="grid-row:auto">${esc(ini(e.name))}</div><div><h2>${esc(e.name)}</h2><p class="mute">${esc(e.no)} · Team ${esc(team(e.team).name)} · ${esc(S.warehouses.find(w=>w.code===e.wh).name)} · ${esc(e.mobile)} · ${esc({en:'English',si:'Sinhala',ta:'Tamil'}[e.lang])} by ${esc(e.channel==='WHATSAPP'?'WhatsApp':'SMS')}</p></div></div>
+ ${adjs.length?`<p><b>Adjustments carried forward:</b> ${adjs.map(a=>esc(`${a.id} ${a.field} → ${dt(a.val)} into ${a.into} (${a.reason})`)).join('; ')}</p>`:''}</div>
+ <div class="tw"><table class="stack"><thead><tr><th>When</th><th>Event</th><th>Detail</th></tr></thead><tbody>${ev.slice(0,250).map(v=>`<tr><td style="white-space:nowrap">${dt(v[0])}</td><td>${esc(v[1])}</td><td>${v[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function openAdj(rid){
+ const r=S.recs[rid],e=emp(r.emp);
+ openDlg(`<div class="dh"><div><h2>${r.locked?'Adjustment':'Edit record'}: ${esc(e.name)}</h2><p class="mute">${esc(shiftLbl(r))}</p></div><button class="x" data-act="close" aria-label="Close">×</button></div>
+ ${r.locked?'<p class="chip warn">This pay period is locked. The change is saved as an adjustment carried into the next period (BR-22).</p>':'<p class="mute">An HR change outranks every other source (BR-23).</p>'}
+ <form data-form="adj" data-id="${esc(rid)}"><div class="grid g2" style="margin-top:12px"><label class="f">Field<select id="a-f"><option value="out">Checkout</option><option value="in">Check-in</option></select></label>${timeField('a-t','New time',r.e,r.out||r.e)}
+ <label class="f">Reason (required)<select id="a-r"><option value="">—</option>${S.reasons.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label class="f">Note<input type="text" id="a-n" autocomplete="off"></label></div>
+ <p class="err" id="a-err"></p><button class="btn p">Save</button></form>`);
+}
+
+/* ---------- cut-off ---------- */
+function vCutoff(){
+ return`<div class="head"><div><h1>Cut-off readiness</h1><p>Locking a period auto-closes remaining missing checkouts, sends every record to the HRIS, then makes the period read-only. Other exception types must be cleared first (BR-20, BR-22).</p></div></div>
+ ${S.periods.map(p=>{const R=readiness(p.id);const bySup={};for(const x of R.open){(bySup[x.owner]=bySup[x.owner]||[]).push(x)}const mx=Math.max(1,...Object.values(bySup).map(v=>v.length));const hrs=(p.cutoff-S.now)/HR;
+ return`<section class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h2>Pay period ${esc(p.id)}</h2><p class="mute">${esc(dds(p.start))} – ${esc(dds(p.end))} · cut-off ${esc(dt(p.cutoff))} ${hrs>0?'· in '+Math.round(hrs)+' h':''}</p></div>${stChip(p.status)}</div>
+ <div class="grid g4" style="margin:16px 0"><div class="kpi"><b>${R.recs.length}</b><span>Records so far</span></div><div class="kpi"><b>${R.complete}</b><span>Complete</span></div><div class="kpi ${R.open.length?'hot':''}"><b>${R.open.length}</b><span>Open exceptions</span></div><div class="kpi ${R.blocking.length?'hot':''}"><b>${R.blocking.length}</b><span>Blocking (need a person)</span></div><div class="kpi ${R.failed.length?'hot':''}"><b>${R.failed.length}</b><span>Write-back failures</span></div></div>
+ ${R.open.length?`<h3>Open items by supervisor</h3><div class="bars" style="margin:10px 0 16px">${Object.entries(bySup).map(([o,v])=>`<div class="bar"><span>${esc(user(o).name)}</span><i style="width:${v.length/mx*100}%"></i><span>${v.length}</span></div>`).join('')}</div>`:''}
+ ${R.blocking.length?`<details><summary>${R.blocking.length} blocking items</summary><ul>${R.blocking.map(x=>`<li><a href="#" data-act="open" data-id="${x.id}">${esc(x.id)}</a> ${esc(x.type)} ${esc(EXT[x.type].n)} · ${esc(emp(x.emp)?emp(x.emp).name:x.emp)} · ${esc(user(x.owner).name)}</li>`).join('')}</ul></details>`:''}
+ <div class="row" style="margin-top:12px">${p.status==='LOCKED'?`<span>Locked ${esc(dt(p.lockedAt))} by ${esc(user(p.lockedBy).name)}.</span>`:`<button class="btn p" data-act="lock" data-id="${p.id}">Lock period ${esc(p.id)}</button><span class="mute">${R.autoClosable.length} missing checkouts will be auto-closed at shift end.</span>`}</div></section>`}).join('')}`;
+}
+
+/* ---------- write-back ---------- */
+function vWB(){
+ const js=Object.values(S.wb).sort((a,b)=>(b.last||b.created)-(a.last||a.created));
+ const c=s=>js.filter(j=>j.status===s).length;
+ return`<div class="head"><div><h1>HRIS write-back</h1><p>Resolved and auto-closed records go to the HRIS through the configured adapter (mock REST adapter here). Keyed by AEAS record ID, so a resend never duplicates (FR-1002).</p></div>
+ <div class="row"><span class="chip ${S.hrisUp?'ok':'bad'}"><span class="dot"></span>HRIS ${S.hrisUp?'online':'offline'}</span><button class="btn" data-act="hris">${S.hrisUp?'Simulate HRIS outage':'Bring HRIS back'}</button><button class="btn p" data-act="retry"${c('FAILED')?'':' disabled'}>Retry ${c('FAILED')} failed</button></div></div>
+ <div class="sum"><div><b>${c('ACCEPTED')}</b>Accepted</div><div><b>${c('QUEUED')}</b>Queued</div><div class="${c('RETRY')?'hot':''}"><b>${c('RETRY')}</b>Retrying</div><div class="${c('FAILED')?'hot':''}"><b>${c('FAILED')}</b>Failed</div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Job</th><th>Worker</th><th>Shift</th><th>Payload</th><th>Status</th><th class="num">Tries</th><th>HRIS ref / error</th></tr></thead><tbody>
+ ${js.slice(0,200).map(j=>{const p=j.payload;return`<tr><td>${esc(j.id)}</td><td>${esc(emp(p.employee_id).name)}</td><td>${esc((p.shift_code||'')+' '+dds(p.shift_date))}</td><td><small>in ${esc(p.check_in?p.check_in.slice(-5):'—')} · out ${esc(p.checkout?p.checkout.slice(-5):'—')} · OT ${esc(p.ot_minutes||0)} min · ${esc(p.source||'')}</small></td><td>${stChip(j.status)}</td><td class="num">${j.attempts}</td><td><small>${esc(j.ref||'')}${j.err?' '+esc(j.err)+(j.status==='RETRY'?' · next '+tm(j.next):''):''}</small></td></tr>`}).join('')}
+ </tbody></table></div>
+ ${js[0]?`<details style="margin-top:14px"><summary>Example payload (FR-1001)</summary><pre class="panel"><code>${esc(JSON.stringify(js[0].payload,null,2))}</code></pre></details>`:''}`;
+}
+
+/* ---------- dashboard ---------- */
+function vDash(){
+ const sup=role()==='SUPERVISOR',sc=new Set(scopeEmps().map(e=>e.no));
+ const xs=Object.values(S.exs).filter(x=>sc.has(x.emp)||(!sup&&!emp(x.emp)));
+ const recs=Object.values(S.recs).filter(r=>!r.void&&sc.has(r.emp)&&r.s<=S.now);
+ const dates=[...new Set(recs.map(r=>r.date))].sort().slice(-7);
+ const rate=dates.map(d=>{const rr=recs.filter(r=>r.date===d&&(r.devIn||r.in));const m=xs.filter(x=>x.type==='EX-01'&&x.state!=='CANCELLED'&&x.rec&&x.rec.split('|')[1]===d).length;return{d,n:rr.length,m,p:rr.length?m/rr.length*100:0}});
+ const tot=rate.reduce((a,b)=>a+b.n,0),mt=rate.reduce((a,b)=>a+b.m,0);
+ const open=xs.filter(x=>ACTIVE.includes(x.state));
+ const closed=xs.filter(x=>x.closed&&x.state!=='CANCELLED');
+ const ttr=closed.map(x=>(x.closed-x.detected)/MIN).sort((a,b)=>a-b);const med=ttr.length?ttr[Math.floor(ttr.length/2)]:null,p90=ttr.length?ttr[Math.floor(ttr.length*.9)]:null;
+ const miss=closed.filter(x=>x.type==='EX-01'||x.type==='EX-03');
+ const src={w:miss.filter(x=>x.by==='WORKER').length,s:miss.filter(x=>user(x.by)&&user(x.by).role==='SUPERVISOR').length,h:miss.filter(x=>user(x.by)&&['HR','MANAGER'].includes(user(x.by).role)).length,r:miss.filter(x=>x.by==='RULE:BR-20').length};
+ const st=src.w+src.s+src.h+src.r||1;
+ const noHR=closed.filter(x=>!(user(x.by)&&user(x.by).role==='HR')).length,saved=noHR*cfg('baseline.hr_minutes_per_correction')/60;
+ const byType={};for(const x of open)byType[x.type]=(byType[x.type]||0)+1;const mxT=Math.max(1,...Object.values(byType));
+ const byTeam=S.teams.map(t2=>({t:t2,n:open.filter(x=>emp(x.emp)&&emp(x.emp).team===t2.id).length})).filter(v=>!sup||v.t.sup===U.who);const mxTeam=Math.max(1,...byTeam.map(v=>v.n));
+ const cur=(()=>{const d=dstr(S.now);for(const date of[d,dstr(S.now-DAY)])for(const s of S.shifts){const i=inst(date,s.code);if(S.now>=i.s&&S.now<i.e)return{date,s,i}}})();
+ const ros=cur?S.roster.filter(r=>r.date===cur.date&&r.shift===cur.s.code&&!r.rest&&sc.has(r.emp)):[];const inn=ros.filter(r=>{const x=S.recs[recId(r.emp,r.date,r.shift)];return x&&x.in}).length;
+ const top={};for(const x of xs)if(x.type==='EX-01'&&x.state!=='CANCELLED')top[x.emp]=(top[x.emp]||0)+1;const topL=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const otPlan=S.ots.filter(o=>o.status==='APPROVED'&&sc.has(o.emp)&&dates.includes(o.date)).reduce((a,o)=>a+(o.end-o.start)/HR,0),otAct=recs.filter(r=>dates.includes(r.date)).reduce((a,r)=>a+r.ot,0)/60;
+ const mxR=Math.max(1,...rate.map(r=>r.p));
+ return`<div class="head"><div><h1>${mt?`${(mt/Math.max(1,tot)*100).toFixed(1)}% of shifts had a missed checkout this week`:'No missed checkouts this week'}</h1><p>${sup?esc(me().scope):'All warehouses'} · shift dates ${esc(dds(dates[0]))} – ${esc(dds(dates[dates.length-1]))}. Operations (D-01) and management trend (D-02).</p></div></div>
+ <div class="grid g4" style="margin-bottom:18px">
+ <div class="panel kpi ${open.length?'hot':''}"><b>${open.length}</b><span>Open now · ${open.filter(x=>x.sla<S.now).length} past SLA</span></div>
+ <div class="panel kpi"><b>${med!=null?dur(med):'—'}</b><span>Median time to resolve · p90 ${p90!=null?dur(p90):'—'}</span></div>
+ <div class="panel kpi"><b>${Math.round(src.w/st*100)}%</b><span>Missing checkouts closed by the worker's own reply</span></div>
+ <div class="panel kpi"><b>${saved.toFixed(1)} h</b><span>HR time saved (est. ${cfg('baseline.hr_minutes_per_correction')} min per correction, baseline TBC)</span></div>
+ </div>
+ <div class="grid g2">
+ <section class="panel"><h3>Missed-checkout rate by shift date</h3><div class="bars">${rate.map(r=>`<div class="bar"><span>${esc(wdd(dayMs(r.d)))}</span><i style="width:${r.p/mxR*100}%"></i><span>${r.p.toFixed(1)}% · ${r.m}/${r.n}</span></div>`).join('')}</div><p class="note">EX-01 count ÷ records with a check-in (Section 8.3).</p></section>
+ <section class="panel"><h3>How missing checkouts were closed</h3><div class="stack3">${[[src.w,'var(--ok)'],[src.s,'var(--ink)'],[src.h,'var(--warn)'],[src.r,'var(--brick)']].map(([n,c])=>n?`<i style="width:${n/st*100}%;background:${c}"></i>`:'').join('')}</div>
+ <div class="legend"><span style="--c:var(--ok)">Worker reply ${src.w}</span><span style="--c:var(--ink)">Supervisor ${src.s}</span><span style="--c:var(--warn)">HR / manager ${src.h}</span><span style="--c:var(--brick)">Auto-close rule ${src.r}</span></div>
+ <h3 style="margin-top:20px">Current shift</h3>${cur?`<p><span class="big">${inn}</span><span class="mute"> of ${ros.length} rostered checked in · ${esc(cur.s.name)} ${esc(dds(cur.date))}</span></p>`:'<p class="mute">Between shifts.</p>'}</section>
+ <section class="panel"><h3>Open exceptions by type</h3><div class="bars">${Object.entries(byType).sort().map(([k,n])=>`<div class="bar"><span>${esc(k+' '+EXT[k].n)}</span><i class="g" style="width:${n/mxT*100}%"></i><span>${n}</span></div>`).join('')||'<p class="mute">None open.</p>'}</div>
+ <h3 style="margin-top:20px">Open by team</h3><div class="bars">${byTeam.map(v=>`<div class="bar"><span>${esc(v.t.name)}</span><i class="g" style="width:${v.n/mxTeam*100}%"></i><span>${v.n}</span></div>`).join('')}</div></section>
+ <section class="panel"><h3>Most missed checkouts (this week)</h3>${topL.length?`<div class="bars">${topL.map(([no,n])=>`<div class="bar"><span>${esc(emp(no).name)}</span><i style="width:${n/topL[0][1]*100}%"></i><span>${n}</span></div>`).join('')}</div>`:'<p class="mute">None.</p>'}
+ <h3 style="margin-top:20px">Overtime</h3><p><span class="big">${otAct.toFixed(1)} h</span> <span class="mute">paid OT recorded · ${otPlan.toFixed(1)} h approved</span></p>
+ <p class="mute">Write-back: ${Object.values(S.wb).filter(j=>j.status==='FAILED').length} failed · HRIS ${S.hrisUp?'online':'offline'}</p></section>
+ </div>`;
+}
+
+/* ---------- reports ---------- */
+const REPS={
+ 'R-01':['Daily exception register',()=>[['ID','Employee','Name','Shift date','Shift','Type','State','Detected','Final time','Resolved by','Reason'],...Object.values(S.exs).map(x=>{const r=S.recs[x.rec];return[x.id,x.emp,emp(x.emp)?emp(x.emp).name:'',r?r.date:'',r?r.shift:'',x.type,x.state,dt(x.detected),x.resolved?dt(x.resolved):'',x.by?(user(x.by)?user(x.by).name:x.by):'',x.reason]})]],
+ 'R-02':['Auto-closed records',()=>[['ID','Employee','Name','Shift date','Shift','Set checkout','Why'],...Object.values(S.exs).filter(x=>x.by==='RULE:BR-20').map(x=>{const r=S.recs[x.rec];return[x.id,x.emp,emp(x.emp).name,r.date,r.shift,dt(x.resolved),x.note]})]],
+ 'R-03':['Repeat offenders',()=>{const c={};for(const x of Object.values(S.exs))if(x.type==='EX-01'&&x.state!=='CANCELLED')c[x.emp]=(c[x.emp]||0)+1;return[['Employee','Name','Team','Missed checkouts'],...Object.entries(c).filter(([,n])=>n>=cfg('repeat_miss.threshold')).sort((a,b)=>b[1]-a[1]).map(([no,n])=>[no,emp(no).name,team(emp(no).team).name,n])]}],
+ 'R-04':['Supervisor performance',()=>[['Supervisor','Items','Closed by supervisor','Median resolve','SLA breaches'],...S.users.filter(u=>u.role==='SUPERVISOR').map(u=>{const xs=Object.values(S.exs).filter(x=>x.owner===u.id);const mine=xs.filter(x=>x.by===u.id).map(x=>(x.closed-x.detected)/MIN).sort((a,b)=>a-b);return[u.name,xs.length,mine.length,mine.length?dur(mine[Math.floor(mine.length/2)]):'',xs.filter(x=>x.esc>0).length]})]],
+ 'R-05':['OT report',()=>[['ID','Employee','Name','Shift date','Shift','Approved until','Planned OT min','Actual OT min','Status','Approved by'],...S.ots.filter(o=>o.at<=S.now).map(o=>{const r=S.recs[recId(o.emp,o.date,o.shift)];return[o.id,o.emp,emp(o.emp).name,o.date,o.shift,dt(o.end),Math.round((o.end-o.start)/MIN),r?r.ot:'',o.status,o.appr?(user(o.appr)||{}).name:'']})]],
+ 'R-06':['Attendance summary',()=>{const m={};for(const r of Object.values(S.recs))if(!r.void&&r.s<=S.now){const a=m[r.emp]=m[r.emp]||[0,0,0,0];a[0]++;a[1]+=r.worked||0;a[2]+=r.ot;if(r.mark==='ABSENT')a[3]++}return[['Employee','Name','Records','Worked min','OT min','Absences'],...Object.entries(m).map(([no,a])=>[no,emp(no).name,a[0],Math.round(a[1]),a[2],a[3]])]}],
+ 'R-07':['Write-back reconciliation',()=>[['Record','Employee','Status','AEAS checkout','Sent checkout','HRIS ref','Difference'],...Object.values(S.wb).map(j=>{const r=S.recs[j.rec];const cur=r.out?dt(r.out):null;return[j.rec,r.emp,j.status,cur||'',j.payload.checkout||'',j.ref||'',j.status==='ACCEPTED'&&cur===j.payload.checkout?'':'Not in HRIS yet']})]],
+ 'R-08':['Audit trail extract',()=>[['When','Actor','Channel','Entity','ID','Action','Field','Old','New','Reason'],...S.audit.slice(-500).reverse().map(a=>[dt(a.at),(user(a.actor)||{name:a.actor}).name,a.ch,a.entity,a.eid,a.action,a.field,a.old,a.nw,a.reason])]],
+};
+function vReports(){
+ const[n,f]=REPS[U.rep],rows=f();
+ return`<div class="head"><div><h1>Reports</h1><p>R-01 to R-08 (Section 8.2). Copy any report as CSV for Excel.</p></div><div class="row"><select id="rep" data-act="rep" aria-label="Report">${Object.entries(REPS).map(([k,v])=>`<option value="${k}"${k===U.rep?' selected':''}>${k} ${esc(v[0])}</option>`).join('')}</select><button class="btn p" data-act="csvr">Copy as CSV</button></div></div>
+ <p class="mute">${rows.length-1} rows${rows.length>201?' · first 200 shown':''}</p>
+ <div class="tw"><table><thead><tr>${rows[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1,201).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- admin ---------- */
+function vSettings(){
+ const tc=U.tpl||'MSG-W01',tp=S.tpl[tc];
+ return`<div class="head"><div><h1>Settings</h1><p>Every rule parameter is editable without code changes (C-05). Changes are recorded in the audit log.</p></div></div>
+ <div class="grid g2" style="align-items:start"><section class="panel"><h3>Rule parameters (Appendix B)</h3><div class="tw" style="border:0"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+ ${CFG_DEF.map(([k,,ref,d])=>`<tr><td><b>${esc(d)}</b><br><small>${esc(k)} · ${esc(ref)}</small></td><td style="width:120px">${typeof S.cfg[k]==='boolean'?`<input type="checkbox" data-act="cfg" data-k="${k}"${S.cfg[k]?' checked':''} aria-label="${esc(d)}" style="width:24px;height:24px">`:`<input type="number" data-act="cfg" data-k="${k}" value="${esc(S.cfg[k])}" aria-label="${esc(d)}">`}</td></tr>`).join('')}
+ </tbody></table></div></section>
+ <div class="grid"><section class="panel"><h3>Exception types</h3>${Object.entries(EXT).map(([k,v])=>`<label class="row" style="min-height:40px"><input type="checkbox" data-act="type" data-k="${k}"${S.types[k]?' checked':''}> <b>${k}</b> ${esc(v.n)} <span class="pill">Phase ${v.p}</span></label>`).join('')}</section>
+ <section class="panel"><h3>Message templates</h3><label class="f">Template<select id="tplc" data-act="tplc">${Object.entries(S.tpl).map(([k,v])=>`<option value="${k}"${k===tc?' selected':''}>${k} · to ${esc(v.to)}</option>`).join('')}</select></label>
+ ${['en','si','ta'].filter(l=>l==='en'||tc.startsWith('MSG-W')).map(l=>`<label class="f" style="margin-top:10px">${{en:'English (master)',si:'Sinhala (draft, needs HR approval)',ta:'Tamil (draft, needs HR approval)'}[l]}<textarea data-act="tpl" data-k="${tc}" data-l="${l}" style="font-family:inherit;font-size:15px">${esc(tp[l]||'')}</textarea></label>`).join('')}
+ <p class="note">Placeholders in braces, such as {shift_end}, are filled in when the message is sent.</p></section>
+ <section class="panel"><h3>Reason codes</h3><ul>${S.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section></div></div>`;
+}
+function vMaster(){
+ return`<div class="head"><div><h1>Master data</h1><p>Employees sync daily from the HRIS; only AEAS fields (language, channel) are editable here (FR-202).</p></div></div>
+ <div class="grid g2" style="align-items:start"><section class="panel"><h3>Shift definitions</h3><table><thead><tr><th>Code</th><th>Start</th><th>End</th><th class="num">Break</th></tr></thead><tbody>${S.shifts.map(s=>`<tr><td><b>${esc(s.code)}</b>${s.end<s.start?' <span class="pill">crosses midnight</span>':''}</td><td>${tm(s.start*MIN)}</td><td>${tm(s.end*MIN)}</td><td class="num">${s.brk} min</td></tr>`).join('')}</tbody></table><p class="note">Times are TBC with UltraTech (A-06). Changes would be versioned with an effective-from date (FR-204).</p>
+ <h3 style="margin-top:18px">Devices</h3><table><thead><tr><th>Device</th><th>Gate</th><th>Direction</th></tr></thead><tbody>${S.devices.map(d=>`<tr><td>${esc(d.code)}</td><td>${esc(d.gate)}</td><td>${esc(d.dir||'Not recorded')}</td></tr>`).join('')}</tbody></table></section>
+ <section class="panel"><h3>Roster upload</h3><p class="mute">Paste CSV rows: employee ID, shift date, shift code. Rows are checked before anything is saved (FR-206).</p>
+ <textarea id="rosterCsv" placeholder="E1001,2026-12-17,MORNING">${esc(U.rcsv||'E1001,2026-12-17,MORNING\nE1002,2026-12-17,EVENING\nE1077,2026-12-17,NIGHT\nE1003,2026-12-17,LATE\nE1001,2026-12-17,MORNING')}</textarea>
+ <div class="row" style="margin-top:8px"><button class="btn" data-act="rval">Validate</button><button class="btn p" data-act="rimp"${U.rok?'':' disabled'}>Import ${U.rok?U.rok.length+' rows':''}</button></div><div id="rres">${U.rres||''}</div></section></div>
+ <h2 style="margin:26px 0 10px">Employees</h2><div class="tw"><table class="stack"><thead><tr><th>ID</th><th>Name</th><th>Team</th><th>Mobile</th><th>Language</th><th>Channel</th><th>OT</th></tr></thead><tbody>
+ ${S.emps.map(e=>`<tr><td>${esc(e.no)}</td><td>${esc(e.name)}</td><td>${esc(team(e.team).name)}</td><td>${esc(e.mobile)}</td><td><select data-act="elang" data-k="${e.no}" aria-label="Language">${[['en','English'],['si','Sinhala'],['ta','Tamil']].map(([k,l])=>`<option value="${k}"${e.lang===k?' selected':''}>${l}</option>`).join('')}</select></td><td><select data-act="ech" data-k="${e.no}" aria-label="Channel">${['SMS','WHATSAPP'].map(k=>`<option${e.channel===k?' selected':''}>${k}</option>`).join('')}</select></td><td>${e.otEligible?'Eligible':'No'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function vUsers(){
+ return`<div class="head"><div><h1>Users and roles</h1><p>Access is scoped by role, warehouse and team, and checked on every action (FR-102, NFR-S3). Use “View as” at the top to try each role.</p></div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Scope</th><th>Login</th><th>Open items</th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(stLabel(u.role))}</td><td>${esc(u.scope)}</td><td>${u.role==='SUPERVISOR'?'Mobile + one-time PIN':'Email + password'}<br><small>${esc(u.mobile||u.email)}</small></td><td>${openFor(u.id).length}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function vHealth(){
+ const bounds=[];for(let d=-1;d<=0;d++)for(const s of S.shifts){const i=inst(dstr(S.now+d*DAY),s.code);bounds.push(i.s,i.e)}
+ const rows=S.devices.map(d=>{const ps=S.punches.filter(p=>p.dev===d.code&&p.recv<=S.now);const last=ps.length?Math.max(...ps.map(p=>p.t)):null;const silent=bounds.some(b=>b>(last||0)+30*MIN&&b<S.now-cfg('ingest.silence_alert_minutes')*MIN+30*MIN&&b>S.now-12*HR);return{d,last,silent,n24:ps.filter(p=>p.t>S.now-DAY).length}});
+ return`<div class="head"><div><h1>Integration health</h1><p>Last data per source, background jobs and message gateways (FR-304, NFR-A3).</p></div></div>
+ <div class="grid g2" style="align-items:start"><section class="panel"><h3>Sources and devices</h3><table><thead><tr><th>Source</th><th>Last punch</th><th class="num">24 h</th><th>Status</th></tr></thead><tbody>
+ <tr><td><b>HRIS adapter</b><br><small>Mock REST</small></td><td>${dt(S.jobs.ingest)}</td><td></td><td><button class="btn s" data-act="hris">${S.hrisUp?'Online':'Offline'}</button></td></tr>
+ ${rows.map(r=>`<tr><td>${esc(r.d.code)}<br><small>${esc(r.d.gate)}</small></td><td>${dt(r.last)}</td><td class="num">${r.n24}</td><td>${r.silent?'<span class="chip bad">No punches after shift change</span>':'<span class="chip ok">OK</span>'}</td></tr>`).join('')}</tbody></table></section>
+ <section class="panel"><h3>Message gateways</h3>${Object.entries(S.gw).map(([k,v])=>`<label class="row" style="min-height:44px;justify-content:space-between"><span><b>${esc(k)}</b> ${v?'<span class="chip ok">Up</span>':'<span class="chip bad">Down</span>'}</span><input type="checkbox" data-act="gw" data-k="${k}"${v?' checked':''} aria-label="${esc(k)} gateway up" style="width:24px;height:24px"></label>`).join('')}
+ <p class="note">Turn a channel off to see retries and fallback to the other channel (FR-606).</p>
+ <h3 style="margin-top:18px">Jobs</h3><table><tbody>${Object.entries(S.jobs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${dt(v)}</td></tr>`).join('')}</tbody></table></section></div>`;
+}
+function vAudit(){
+ const q=(U.aq||'').toLowerCase();const xs=S.audit.filter(a=>!q||(a.eid+' '+a.action+' '+a.entity+' '+a.actor+' '+(user(a.actor)||{name:''}).name+' '+a.nw+' '+a.reason).toLowerCase().includes(q)).slice(-300).reverse();
+ return`<div class="head"><div><h1>Audit log</h1><p>Append-only. Every change to times, states, OT, rosters and settings, with who, when, old and new value, reason and channel (FR-1201).</p></div><label class="f">Search<input type="search" id="aq" data-act="aq" value="${esc(U.aq||'')}" placeholder="Worker ID, X-number, action"></label></div>
+ <p class="mute">${S.audit.length} entries${q?` · ${xs.length} shown`:' · latest 300 shown'}</p>
+ <div class="tw"><table class="stack"><thead><tr><th>When</th><th>Who</th><th>Channel</th><th>Entity</th><th>Action</th><th>Change</th><th>Reason</th></tr></thead><tbody>${xs.map(a=>`<tr><td style="white-space:nowrap">${dt(a.at)}</td><td>${esc((user(a.actor)||{name:a.actor}).name)}</td><td>${esc(a.ch)}</td><td>${esc(a.entity)}<br><small>${esc(a.eid)}</small></td><td>${esc(a.action)}</td><td>${esc(a.field)}${a.field?': ':''}${a.old?esc(a.old)+' → ':''}${esc(a.nw)}${a.note?'<br><small>'+esc(a.note)+'</small>':''}</td><td>${esc(a.reason)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function vPhone(){return`<div class="head"><div><h1>Worker phone</h1><p>Demo only. This is what a worker sees by SMS or WhatsApp. Reply here, then go back to the queue to see the result.</p></div></div>${phoneHTML()}<p style="text-align:center;margin-top:14px"><a class="btn p" href="#queue">Back to my queue</a></p>`}
+function vSim(){
+ const nx=(()=>{const out=[];for(let d=0;d<=2;d++)for(const s of S.shifts){const i=inst(dstr(S.now+d*DAY-DAY),s.code);const g=i.e+cfg('exception.grace_minutes')*MIN;if(g>S.now)out.push([g,`${s.name} ${dds(dstr(i.s))} grace ends`])}return out.sort((a,b)=>a[0]-b[0]).slice(0,3)})();
+ return`<div class="head"><div><h1>Simulator</h1><p>Stands in for the HRIS, the gate machines and the workers' phones (Section 9.5). Jobs run every ${cfg('ingest.interval_minutes')} simulated minutes as the clock moves.</p></div><button class="btn" data-act="reset">Reset to the start</button></div>
+ <div class="qwrap"><div class="grid">
+ <section class="panel"><h3>Move the clock</h3><div class="row">${nx.map(([ts,l])=>`<button class="btn" data-act="jump" data-t="${ts}">${esc(l)} · ${tm(ts)}</button>`).join('')}</div></section>
+ <section class="panel"><h3>Add a gate punch</h3><form data-form="punch"><div class="grid g3">
+ <label class="f">Employee<select id="p-emp">${S.emps.map(e=>`<option value="${e.no}">${esc(e.no)} · ${esc(e.name)}</option>`).join('')}<option value="E9001">E9001 · not in master</option></select></label>
+ <label class="f">Punch time<input type="time" id="p-t" value="${tm(S.now-30*MIN)}"></label>
+ <label class="f">Arrives in AEAS<select id="p-d"><option value="0">Now</option><option value="1">Already delayed (late data)</option></select></label></div>
+ <p class="note">The punch is placed at the most recent past occurrence of that time, so a late punch can complete an earlier record (BR-10).</p><button class="btn p">Send punch</button></form></section>
+ <section class="panel"><h3>Try the SRS scenarios</h3><ol class="tl" style="border:0">
+ <li><b>T-08:</b> as Nimal, on the phone pick a worker with a missing checkout and tap <b>1</b>. The card disappears, resolved by the worker.</li>
+ <li><b>T-09 / T-10:</b> reply <b>2</b> and a later time. The card shows the claim; approve it to create approved OT.</li>
+ <li><b>T-12 / T-13:</b> reply a time before check-in, or reply from “Unknown number”.</li>
+ <li><b>T-14:</b> as Kasun, Dinesh Priyantha's missing checkout cancels itself at 15:30 when the late gate punch arrives.</li>
+ <li><b>T-16:</b> leave an item alone and press +6 h: reminder at 4 h, escalation at 12 h, auto-close at 24 h.</li>
+ <li><b>T-17:</b> advance to 07:00 tomorrow; bulk-resolve the night shift.</li>
+ <li><b>T-19:</b> Write-back → simulate an HRIS outage, resolve items, bring it back.</li>
+ <li><b>T-20:</b> a supervisor sees only their own team; other teams' items are refused and logged.</li>
+ <li><b>T-21:</b> Cut-off → lock period 2026-12.</li></ol></section></div>
+ <aside>${phoneHTML()}</aside></div>`;
+}
+
+/* ---------- events ---------- */
+function advance(min){const tgt=S.now+min*MIN;runTo(tgt);save();render();const n=openFor(U.who).length;toast(`Clock moved to ${dt(S.now)}.${role()==='SUPERVISOR'?` ${n} open in your queue.`:''}`)}
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('[data-adv],[data-act]');if(!a)return;
+ if(a.dataset.adv){advance(+a.dataset.adv);return}
+ const k=a.dataset.act,id=a.dataset.id;
+ if(['sel','lang','filt','cfg','type','gw','tprev'].includes(k)&&a.tagName!=='BUTTON')return;
+ if(a.tagName==='A'||a.tagName==='TR'||a.tagName==='BUTTON')ev.preventDefault();
+ const x=id&&S.exs[id];
+ const sup={...me(),ch:'app'};
+ switch(k){
+  case'close':closeDlg();break;
+  case'open':closeDlg();openEx(id);break;
+  case'edit':openEx(id);break;
+  case'accept':act(()=>resolveEx(id,{time:x.sugg,reason:''},sup),()=>`${emp(x.emp).name}: ${x.type==='EX-02'?'check-in':'checkout'} set to ${tm(x.sugg)}.`);break;
+  case'claim':act(()=>resolveEx(id,{time:x.claim,reason:'Worked overtime (approved)',ot:'approve'},sup),()=>{const c=claimOT(x);return`${emp(x.emp).name}: out ${tm(x.claim)}. ${c&&c.status==='APPROVED'?'OT approved.':c&&c.status==='PENDING'?'OT sent to manager (over '+cfg('ot.supervisor_max_hours')+' h).':''}`});break;
+  case'otapp':act(()=>resolveEx(id,{ot:'approve',reason:'Worked overtime (approved)'},sup),'Overtime approved.');break;
+  case'absent':act(()=>resolveEx(id,{mark:'ABSENT',reason:'Absent'},sup),'Marked absent.');break;
+  case'off':act(()=>resolveEx(id,{mark:'OFF',reason:'Other (note required)',note:'Rest day'},sup),'Marked as rest day.');break;
+  case'selgrp':{const ids=openFor(U.who).filter(x=>{const r=S.recs[x.rec];return(r?r.date+'|'+r.shift:'none')===a.dataset.k&&(x.type==='EX-01'||x.type==='EX-03')&&!(x.claim&&x.claim!==x.sugg)}).map(x=>x.id);const all=ids.every(i=>U.sel.includes(i));U.sel=all?U.sel.filter(i=>!ids.includes(i)):[...new Set([...U.sel,...ids])];render();break}
+  case'selnone':U.sel=[];render();break;
+  case'bulk':{const xs=U.sel.map(i=>S.exs[i]);openDlg(`<div class="dh"><h2>Set ${xs.length} to shift end?</h2><button class="x" data-act="close" aria-label="Close">×</button></div><ul>${xs.map(x=>`<li>${esc(emp(x.emp).name)} → <b>${dt(x.sugg)}</b></li>`).join('')}</ul><p class="mute">Reason: Left at shift end. Each gets its own audit entry and write-back (BR-17).</p><div class="row"><button class="btn p" data-act="bulkgo">Confirm ${xs.length}</button><button class="btn" data-act="close">Cancel</button></div>`);break}
+  case'bulkgo':{const r=act(()=>bulkResolve(U.sel,me()),r=>`${r.done.length} resolved to shift end.${r.fail.length?' '+r.fail.length+' failed.':''}`);U.sel=[];closeDlg();render();break}
+  case'qr':sendReply(a.dataset.v);break;
+  case'otok':act(()=>{const o=S.ots.find(o=>o.id===id);const ok=approveOT(o,me());return ok},ok=>ok?'Overtime approved.':'Endorsed. Over the supervisor limit, so it now waits for the manager.');break;
+  case'otno':act(()=>rejectOT(S.ots.find(o=>o.id===id),me(),'Rejected'),'Overtime rejected.');break;
+  case'csvc':copy(csv([['ID','Employee','Name','Shift date','Shift','Type','State','Owner','Detected','SLA due','Final','Reason'],...filtered().map(x=>{const r=S.recs[x.rec];return[x.id,x.emp,emp(x.emp)?emp(x.emp).name:'',r?r.date:'',r?r.shift:'',x.type,x.state,user(x.owner).name,dt(x.detected),dt(x.sla),x.resolved?dt(x.resolved):'',x.reason]})]),'Exception list');break;
+  case'csvr':copy(csv(REPS[U.rep][1]()),U.rep);break;
+  case'reassign':try{reassignEx(id,$('#h-to').value,me(),$('#h-reason').value.trim());save();closeDlg();render();toast('Reassigned.')}catch(e){toast(e.message)}break;
+  case'reopen':try{reopenEx(id,me(),$('#h-reason').value.trim());save();closeDlg();render();toast('Reopened and back in the queue.')}catch(e){toast(e.message)}break;
+  case'lock':{const p=S.periods.find(p=>p.id===id),R=readiness(id);openDlg(`<div class="dh"><h2>Lock pay period ${esc(id)}?</h2><button class="x" data-act="close" aria-label="Close">×</button></div><ul><li>${R.autoClosable.length} missing checkouts will be auto-closed at shift end with no OT.</li><li>${R.blocking.length} other items must be cleared first${R.blocking.length?' — locking will stop and list them':''}.</li><li>All records are sent to the HRIS, then become read-only. Later changes become adjustments in the next period.</li></ul><div class="row"><button class="btn p" data-act="lockgo" data-id="${esc(id)}">Lock period</button><button class="btn" data-act="close">Cancel</button></div>`);break}
+  case'lockgo':{const r=lockPeriod(id,me());save();closeDlg();render();toast(r.ok?`Locked. ${r.n} records are now read-only.`:`Not locked: ${r.blocking.length} items still need a person. Missing checkouts were auto-closed.`,5000);break}
+  case'hris':S.hrisUp=!S.hrisUp;audit(me(),'integration','HRIS','toggle','status',S.hrisUp?'down':'up',S.hrisUp?'up':'down');if(S.hrisUp)writeback(true);save();render();toast(S.hrisUp?'HRIS is back. Queued write-backs were sent.':'HRIS offline. Write-backs will queue and retry with backoff.');break;
+  case'retry':{const n=retryFailed(me());writeback(true);save();render();toast(`${n} failed jobs retried.`);break}
+  case'adj':openAdj(id);break;
+  case'rval':rosterValidate();break;
+  case'rimp':rosterImport();break;
+  case'reset':openDlg(`<div class="dh"><h2>Reset the simulation?</h2><button class="x" data-act="close" aria-label="Close">×</button></div><p>Everything you changed is discarded and the clock returns to Mon 14 Dec 15:20.</p><div class="row"><button class="btn p" data-act="resetgo">Reset</button><button class="btn" data-act="close">Cancel</button></div>`);break;
+  case'resetgo':closeDlg();$('#main').innerHTML='<p class="mute">Rebuilding…</p>';setTimeout(()=>{newState();save();render();toast('Simulation reset.')},20);break;
+  case'jump':runTo(+a.dataset.t);save();render();toast(`Clock moved to ${dt(S.now)}.`);break;
+ }
+});
+function sendReply(text){
+ if(!text)return;const e=U.phone==='UNKNOWN'?null:emp(U.phone);const from=e?e.mobile:'+94 71 555 9999';
+ const r=handleReply(from,text);save();render();toast(r.why,4500);
+}
+document.addEventListener('change',ev=>{
+ const a=ev.target,k=a.dataset.act;
+ if(a.id==='who'){U.who=a.value;U.view=home();U.sel=[];U.phone=null;save();location.hash=U.view;render();return}
+ if(a.id==='phoneWho'){U.phone=a.value;save();render();return}
+ switch(k){
+  case'sel':{const id=a.dataset.id;U.sel=a.checked?[...U.sel,id]:U.sel.filter(i=>i!==id);render();break}
+  case'lang':U.lang=a.value;save();render();break;
+  case'filt':U.f={q:$('#fq').value,state:$('#fstate').value,type:$('#ftype').value,wh:$('#fwh').value,team:$('#fteam').value,from:$('#ffrom').value,to:$('#fto').value,sla:$('#fsla').checked,auto:$('#fauto').checked};save();render();break;
+  case'otdate':U.otDate=a.value;render();break;
+  case'teamdate':U.teamDate=a.value;render();break;
+  case'tlemp':U.tlEmp=a.value;save();render();break;
+  case'rep':U.rep=a.value;save();render();break;
+  case'tplc':U.tpl=a.value;render();break;
+  case'cfg':{const kk=a.dataset.k,old=S.cfg[kk];const v=a.type==='checkbox'?a.checked:Number(a.value);if(a.type!=='checkbox'&&!(v>=0)){toast('Enter a number');a.value=old;break}S.cfg[kk]=v;audit(me(),'config_param',kk,'update','value',old,v);save();toast('Saved '+kk);break}
+  case'type':S.types[a.dataset.k]=a.checked;audit(me(),'config_param','exception.'+a.dataset.k,'update','enabled',!a.checked,a.checked);save();break;
+  case'tpl':{const old=S.tpl[a.dataset.k][a.dataset.l];S.tpl[a.dataset.k][a.dataset.l]=a.value;audit(me(),'message_template',a.dataset.k+'/'+a.dataset.l,'update','body',old,a.value);save();toast('Template saved');break}
+  case'gw':S.gw[a.dataset.k]=a.checked;audit(me(),'integration',a.dataset.k,'toggle','status',!a.checked?'up':'down',a.checked?'up':'down');save();render();break;
+  case'elang':case'ech':{const e=emp(a.dataset.k),f=k==='elang'?'lang':'channel',old=e[f];e[f]=a.value;audit(me(),'employee',e.no,'update',f,old,a.value);save();toast('Saved');break}
+  case'tprev':{const el=$('#'+a.id+'-d');const v=readTime(a.id);if(el)el.textContent=v?wdd(v):'';break}
+ }
+});
+document.addEventListener('input',ev=>{const a=ev.target;if(a.dataset.act==='aq'){U.aq=a.value;clearTimeout(vAudit.h);vAudit.h=setTimeout(()=>{render();const q=$('#aq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}if(a.dataset.act==='tprev'){const el=$('#'+a.id+'-d');const v=readTime(a.id);if(el)el.textContent=v?wdd(v):''}});
+document.addEventListener('submit',ev=>{
+ ev.preventDefault();const f=ev.target,k=f.dataset.form;
+ if(k==='reply'){const v=$('#replyTxt').value.trim();sendReply(v)}
+ if(k==='resolve')submitResolve(f.dataset.id);
+ if(k==='ot'){const ws=[...f.querySelectorAll('input[name=o-w]:checked')].map(i=>i.value);if(!ws.length){toast('Pick at least one worker');return}
+  const h=+$('#o-h').value,reason=$('#o-reason').value.trim()||'Planned overtime';let ok=0,mg=0,no=0;
+  for(const w of ws){const ro=S.roster.find(r=>r.emp===w&&r.date===U.otDate);const i=inst(U.otDate,ro.shift);const o=createOT({no:w,date:U.otDate,shift:ro.shift,end:i.e+h*HR,reason,origin:'PLANNED',actor:me(),autoApprove:true});o.status==='APPROVED'?ok++:o.status==='PENDING'?mg++:no++}
+  save();render();toast(`${ok} approved${mg?`, ${mg} sent to the manager`:''}${no?`, ${no} rejected (not OT-eligible)`:''}.`,4500)}
+ if(k==='adj'){const rid=f.dataset.id,r=S.recs[rid],fld=$('#a-f').value,v=readTime('a-t'),rs=$('#a-r').value,n=$('#a-n').value.trim();
+  try{if(!rs)throw new Error('Pick a reason');if(r.locked){adjust(rid,fld,v,rs,n,me())}else{setField(r,fld,v,'HR',me(),rs,n);queueWB(r);processEmp(r.emp);detect()}save();closeDlg();render();toast(r.locked?'Adjustment saved and carried to the next period.':'Record updated by HR.')}catch(e){$('#a-err').textContent=e.message}}
+ if(k==='punch'){const no=$('#p-emp').value,[h,m]=$('#p-t').value.split(':').map(Number);let ts=Math.floor(S.now/DAY)*DAY+(h*60+m)*MIN;if(ts>S.now)ts-=DAY;
+  const e=emp(no),kel=e?e.wh==='WH-KEL':true;const dir=kel?null:(()=>{const rs=Object.values(S.recs).filter(r=>r.emp===no&&Math.abs(r.e-ts)<6*HR);return rs.length&&Math.abs(rs[0].e-ts)<Math.abs(rs[0].s-ts)?'OUT':'IN'})();
+  const p={n:S.punches.length+1+Math.floor(Math.random()*1e6),src:'HRIS',emp:no,dev:kel?'KEL-G1':(dir==='OUT'?'PEL-G1-OUT':'PEL-G1-IN'),t:ts,dir,recv:S.now};S.punches.push(p);(IX.p[no]=IX.p[no]||[]).push(p);
+  audit({id:'simulator',type:'SYSTEM',ch:'job'},'raw_punch',String(p.n),'ingest','punched_at','',dt(ts));
+  S.lastIngest=S.now-1;tick();save();render();toast(`Punch ${dir||''} ${dt(ts)} for ${no} ingested and evaluated.`)}
+});
+function rosterValidate(){
+ const txt=$('#rosterCsv').value;U.rcsv=txt;const seen=new Set(),ok=[],errs=[];
+ txt.split(/\r?\n/).forEach((ln,i)=>{if(!ln.trim())return;const[eno,date,sc]=ln.split(',').map(s=>(s||'').trim());const er=[];
+  if(!emp(eno))er.push('unknown employee '+eno);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(dayMs(date)))er.push('bad date');if(!shiftDef(sc))er.push('unknown shift '+sc);
+  const key=eno+'|'+date;if(seen.has(key))er.push('duplicate in file');seen.add(key);
+  if(er.length)errs.push(`Row ${i+1}: ${er.join(', ')}`);else ok.push({emp:eno,date,shift:sc})});
+ U.rok=errs.length?null:ok;
+ U.rres=errs.length?`<p class="err">${errs.length} row${errs.length>1?'s':''} with errors. Nothing saved.</p><ul>${errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:`<p class="chip ok">${ok.length} rows valid</p>`;
+ render();
+}
+function rosterImport(){
+ if(!U.rok)return;for(const r of U.rok){const ex=S.roster.find(x=>x.emp===r.emp&&x.date===r.date);if(ex){audit(me(),'roster_entry',r.emp+'|'+r.date,'update','shift_code',ex.shift,r.shift);ex.shift=r.shift;ex.src='UPLOAD';ex.rest=false}else{const n={...r,src:'UPLOAD',rest:false};S.roster.push(n);audit(me(),'roster_entry',r.emp+'|'+r.date,'create','shift_code','',r.shift)}}
+ reindex();toast(U.rok.length+' roster rows imported.');U.rok=null;U.rres='';save();render();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeDlg()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDlg()});
+function route(){const h=location.hash.slice(1);if(h&&VIEWS.some(v=>v.id===h)){const v=VIEWS.find(v=>v.id===h);if(!v.r.includes(role())){const u=S.users.find(u=>v.r.includes(u.role));if(u)U.who=u.id}U.view=h}render()}
+addEventListener('hashchange',()=>{U.sel=[];route();save()});
+function boot(){
+ let ok=false;try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1){loadState(o);ok=true}}}catch(e){}
+ if(!ok){newState();save()}
+ if(!U.view)U.view=home();route();
+}
+setTimeout(boot,10);
+}
+</script>
+</body>
+</html>
