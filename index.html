@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#231F20">
+<meta name="theme-color" content="#F8E100">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Attendance Exception Automation</title>
 <meta name="claude:search" content="A mobile-first attendance exception system for warehouse shift workers, in yellow and charcoal. Supervisors clear missing checkouts from a mobile queue, workers reply to text messages on a simulated phone, and HR runs the exception console, payroll cut-off, HRIS write-back, reports and audit log. A simulated clock replays a week of gate punches so the rules can be tried end to end.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
 <style>
 /* UltraTech palette: cement yellow, charcoal black, signal red. Swap the hex values here for the official brand codes. */
-:root{color-scheme:light dark;--yel:#FFC20E;--yel2:#FFD34D;--char:#231F20;--red:light-dark(#C8102E,#FF6B78);--gold:light-dark(#9A6B00,#FFC20E);
---bg:light-dark(#F2F2F0,#121212);--panel:light-dark(#ffffff,#1E1E1E);--ink:light-dark(#231F20,#F2F2F0);--mute:light-dark(#5A5657,#A9A6A3);--line:light-dark(#DCDAD7,#353233);--soft:light-dark(#F6F5F2,#2A2828);--selbg:light-dark(#FFF4D1,#3A3112);
+:root{color-scheme:light dark;--yel:#F8E100;--yel2:#FFEE33;--char:#161616;--kraft:#D9C8AC;--kraftd:light-dark(#7A6238,#D9C8AC);--red:light-dark(#B3261E,#FF8A80);--gold:light-dark(#6E5A36,#F8E100);
+--bg:light-dark(#F2F2F0,#121212);--panel:light-dark(#ffffff,#1E1E1E);--ink:light-dark(#231F20,#F2F2F0);--mute:light-dark(#5A5657,#A9A6A3);--line:light-dark(#DCDAD7,#353233);--soft:light-dark(#F6F5F2,#2A2828);--selbg:light-dark(#FDF6C3,#3A3510);
 --brick:var(--red);--brick2:var(--red);--ok:light-dark(#1d6b38,#6fcf8f);--okbg:light-dark(#dcefe2,#1d3324);--warn:light-dark(#8a5200,#f2b856);--warnbg:light-dark(#fbecd0,#3a2d14);--bad:light-dark(#b0241b,#ff8579);--badbg:light-dark(#f9dcd8,#401d1a);--top:#231F20}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -51,7 +51,7 @@ main{max-width:1240px;margin:0 auto;padding:22px max(16px,3vw) 80px}
 /* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--mute)}
-.btn.p{background:var(--yel);border-color:#E0A800;color:#231F20}
+.btn.p{background:var(--yel);border-color:#C9B400;color:#231F20}
 .btn.p:hover{background:var(--yel2)}
 .btn.s{min-height:36px;padding:0 12px;font-size:14px;border-radius:8px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -89,7 +89,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .gh h3{margin-right:auto}
 .cards{display:grid;gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
-.card.sel{border-color:#E0A800;box-shadow:0 0 0 2px #E0A800;background:var(--selbg)}
+.card.sel{border-color:#C9B400;box-shadow:0 0 0 2px #C9B400;background:var(--selbg)}
 .av{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:15px;grid-row:span 3;position:relative}
 .av input{position:absolute;inset:-4px;width:52px;height:52px;opacity:0;cursor:pointer}
 .card.sel .av{background:var(--yel);color:#231F20}
@@ -106,7 +106,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 /* phone */
 .phone{background:#1b1918;border-radius:36px;padding:12px;box-shadow:0 18px 40px rgb(0 0 0/.18),inset 0 0 0 2px #3b3632;max-width:340px;width:100%;margin:0 auto;position:sticky;top:64px}
 .scr{background:#efeae2;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:560px;color:#141210}
-.ph{background:#231F20;border-bottom:4px solid #FFC20E;color:#fff;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px}
+.ph{background:#231F20;border-bottom:4px solid #F8E100;color:#fff;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px}
 .ph select{background:#3a3536;border:0;color:#fff;min-height:36px;font-size:15px;border-radius:8px}
 .ph small{color:#cfcac4}
 .chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -117,19 +117,25 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .qr button{border:1px solid #b9b2a8;background:#fff;border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer;font-size:14px;color:#141210}
 .cmp{display:flex;gap:6px;padding:8px 10px 12px}
 .cmp input{border-radius:999px;background:#fff;border:1px solid #cfc8bd;color:#141210;min-height:42px}
-.cmp button{border-radius:50%;width:42px;height:42px;border:0;background:#FFC20E;color:#231F20;cursor:pointer;flex:none;font-size:18px}
+.cmp button{border-radius:50%;width:42px;height:42px;border:0;background:#F8E100;color:#231F20;cursor:pointer;flex:none;font-size:18px}
 /* bars */
 .bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:minmax(70px,140px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
-.bar i{display:block;height:14px;background:var(--gold);border-radius:3px;min-width:2px}
-.bar i.g{background:var(--ink)}
+.bar{display:grid;grid-template-columns:minmax(70px,150px) minmax(0,1fr) minmax(64px,auto);gap:12px;align-items:center;font-size:14px;min-height:28px}
+.bar i{display:block;height:12px;background:var(--kraftd);border-radius:0 4px 4px 0;min-width:3px}
+.bar i.hl{background:var(--yel);box-shadow:inset 0 0 0 1.5px light-dark(#161616,transparent);height:14px}
+.bar em{font-style:normal;font-weight:700;font-size:15px}.bar em small{font-weight:400;margin-left:6px;font-size:13px}
+.bar span:first-child{color:var(--ink)}.bar span:last-child{text-align:right;white-space:nowrap}
+.dgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.dgrid h3{margin-bottom:4px}.dgrid .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.kpi .chip{margin-top:6px}
+.bar i.g{background:var(--kraftd)}
 .bar span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
 .stack3{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0}
 .stack3 i{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
-.kpi b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
-.kpi.hot b{color:var(--brick)}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.05}
+
 .kpi span{font-size:14px;color:var(--mute)}
 /* modal */
 .modal{position:fixed;inset:0;background:rgb(20 18 16/.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
@@ -151,7 +157,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .seg label{padding:0 14px;min-height:42px;display:flex;align-items:center;gap:6px;cursor:pointer;border-right:1px solid var(--line);font-weight:600;font-size:15px}
 .seg label:last-child{border:0}
-.seg input{accent-color:#E0A800}
+.seg input{accent-color:#C9B400}
 .seg label:has(input:checked){background:var(--soft)}
 .big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1}
 
@@ -163,7 +169,7 @@ body.out main{max-width:none;padding:0}
 .login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:var(--char);background-image:linear-gradient(160deg,#231F20 0 55%,#2c2627 55%)}
 .lcard{background:var(--panel);border-radius:20px;padding:28px 24px;width:min(420px,100%);box-shadow:0 30px 80px rgb(0 0 0/.35);border-top:6px solid var(--yel)}
 .lcard h1{font-size:28px;margin:22px 0 14px}
-.lbrand{display:flex;gap:12px;align-items:center}.lbrand .mark{width:44px;height:44px}.lbrand b{display:block;font-size:22px;line-height:1}.lbrand span{color:var(--mute);font-size:15px}
+.lbrand{display:flex;gap:12px;align-items:center}.lbrand .mark{width:44px;height:44px}.lbrand b{display:block;font-size:24px;line-height:1;font-weight:800;font-style:italic}.lbrand span{color:var(--mute);font-size:15px}
 .seg.wide{display:flex;width:100%;margin-bottom:16px}.seg.wide label{flex:1;justify-content:center}
 .big1{min-height:52px;font-size:17px;width:100%}
 .lfoot{color:#bdb7b0;font-size:14px;margin-top:18px}
@@ -208,14 +214,14 @@ nav a .sl{display:none}nav a svg{display:none}
 
 
 /* roster */
-.sh-m{--sc:#FFC20E;--st:#231F20}.sh-e{--sc:#F28C28;--st:#231F20}.sh-n{--sc:#2E2A2B;--st:#FFD34D}.sh-r{--sc:light-dark(rgb(35 31 32/.08),rgb(255 255 255/.1));--st:var(--mute)}
+.sh-m{--sc:#F8E100;--st:#161616;--so:inset 0 0 0 1px rgb(120 105 0/.45)}.sh-e{--sc:#C9B08A;--st:#161616}.sh-n{--sc:#1E1E1E;--st:#F8E100}.sh-r{--sc:light-dark(rgb(35 31 32/.08),rgb(255 255 255/.1));--st:var(--mute)}
 .rnav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rnav b{flex:1;text-align:center;font-size:18px}
 .rarr{width:48px;padding:0;font-size:26px;line-height:1;border-radius:50%!important}
 .rstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .rd{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 7px;border-radius:18px;border:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--hi);cursor:pointer;color:var(--ink)}
 .rd small{font-size:12px;font-weight:600}.rd b{font-size:19px;line-height:1.2}
 .rd.today small{color:var(--gold)}.rd.today b{color:var(--gold)}
-.rd.on{background:linear-gradient(180deg,#FFD84A,#FFC20E);border-color:rgb(200 140 0/.55);color:#231F20;box-shadow:inset 0 1px 0 rgb(255 255 255/.7),0 6px 16px rgb(255 170 0/.35)}.rd.on small,.rd.on b{color:#231F20}
+.rd.on{background:linear-gradient(180deg,#FFF04A,#F8E100);border-color:rgb(150 130 0/.55);color:#231F20;box-shadow:inset 0 1px 0 rgb(255 255 255/.7),0 6px 16px rgb(215 195 0/.35)}.rd.on small,.rd.on b{color:#231F20}
 .rdots{display:flex;gap:3px;height:6px}.rdots i{width:6px;height:6px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 1px rgb(255 255 255/.6)}
 .rleg{margin:4px 0 14px}.rleg span::before{background:var(--sc);width:12px;height:12px;border-radius:4px;vertical-align:-1px}
 .rdh{margin:4px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -232,7 +238,7 @@ nav a .sl{display:none}nav a svg{display:none}
 .rgrid th[scope=row]{position:sticky;left:0;z-index:1;text-align:left;background:light-dark(rgb(255 255 255/.85),rgb(40 37 38/.9));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);padding-left:14px;min-width:150px}
 .rgrid th[scope=row] b{font-weight:600}.rgrid th[scope=row] b.l3{display:block}.rgrid th[scope=row] small{font-weight:400}
 .rgrid thead th:first-child{left:0;z-index:3;text-align:left;padding-left:14px}
-.rgrid .today{background:light-dark(rgb(255 194 14/.14),rgb(255 194 14/.1))}.rgrid thead th.today button b{color:var(--gold)}
+.rgrid .today{background:light-dark(rgb(248 225 0/.14),rgb(248 225 0/.1))}.rgrid thead th.today button b{color:var(--gold)}
 .rs{display:inline-flex;align-items:center;gap:4px;background:var(--sc);color:var(--st);border-radius:9px;padding:3px 8px;font-weight:700;font-size:12px;min-width:46px;justify-content:center;position:relative}
 .rx{width:7px;height:7px;border-radius:50%;display:inline-block}.rx.ok{background:#2fbf63}.rx.bad{background:#ff4d5e}
 .rgrid tfoot th,.rgrid tfoot td{font-weight:700;border-top:2px solid var(--line)}
@@ -244,20 +250,20 @@ nav a .sl{display:none}nav a svg{display:none}
 --gb:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.12));--gs:light-dark(rgb(60 45 0/.10),rgb(0 0 0/.45));
 --hi:inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.14)),inset 0 -1px 0 light-dark(rgb(255 255 255/.25),rgb(255 255 255/.03));
 --blur:blur(22px) saturate(180%);--line:light-dark(rgb(35 31 32/.10),rgb(255 255 255/.10));--soft:light-dark(rgb(255 255 255/.55),rgb(255 255 255/.07))}
-body{background:light-dark(#F4EFE4,#141213);background-image:
- radial-gradient(60vmax 50vmax at 8% -6%,light-dark(rgb(255 194 14/.55),rgb(255 194 14/.22)),transparent 62%),
- radial-gradient(50vmax 45vmax at 105% 28%,light-dark(rgb(255 150 40/.30),rgb(200 16 46/.18)),transparent 60%),
- radial-gradient(55vmax 50vmax at 20% 110%,light-dark(rgb(255 214 90/.45),rgb(255 194 14/.12)),transparent 60%),
- radial-gradient(40vmax 40vmax at 90% 100%,light-dark(rgb(35 31 32/.10),rgb(120 100 90/.18)),transparent 65%);background-attachment:fixed}
+body{background:light-dark(#F3EEE3,#121212)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60vmax 45vmax at 0% -8%,light-dark(rgb(248 225 0/.55),rgb(248 225 0/.16)),transparent 62%),
+ radial-gradient(55vmax 50vmax at 110% 35%,light-dark(rgb(217 200 172/.75),rgb(217 200 172/.10)),transparent 62%),
+ radial-gradient(55vmax 45vmax at 15% 115%,light-dark(rgb(201 176 138/.45),rgb(248 225 0/.07)),transparent 60%)}
 .panel,.card,.sum div,.tw,.seg,.btn:not(.p),input[type=text],input[type=tel],input[type=password],input[type=time],input[type=number],input[type=search],input[type=date],select,textarea,.mphone{
  background:var(--gl);border:1px solid var(--gb);box-shadow:var(--hi),0 6px 24px var(--gs);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .panel,.tw{border-radius:22px}.card{border-radius:22px}.sum div{border-radius:18px}
 .btn{border-radius:14px}.btn.s{border-radius:11px}
 input[type=text],input[type=tel],input[type=password],input[type=time],input[type=number],input[type=search],input[type=date],select,textarea{border-radius:12px;box-shadow:var(--hi)}
-.btn.p{background:linear-gradient(180deg,#FFD84A 0%,#FFC20E 55%,#F2B400 100%);border:1px solid rgb(200 140 0/.55);box-shadow:inset 0 1px 0 rgb(255 255 255/.7),inset 0 -2px 6px rgb(180 110 0/.25),0 6px 18px rgb(255 170 0/.35)}
-.btn.p:hover{background:linear-gradient(180deg,#FFE070,#FFC81F)}
+.btn.p{background:linear-gradient(180deg,#FFF04A 0%,#F8E100 55%,#E9D200 100%);border:1px solid rgb(150 130 0/.55);box-shadow:inset 0 1px 0 rgb(255 255 255/.7),inset 0 -2px 6px rgb(140 125 0/.22),0 6px 18px rgb(215 195 0/.35)}
+.btn.p:hover{background:linear-gradient(180deg,#FFF36A,#FAE51A)}
 .btn:not(.p):hover{background:var(--gl2)}
-.card.sel{background:light-dark(rgb(255 236 170/.65),rgb(90 70 10/.5));border-color:rgb(224 168 0/.8);box-shadow:var(--hi),0 0 0 2px rgb(224 168 0/.7),0 8px 26px rgb(255 170 0/.25)}
+.card.sel{background:light-dark(rgb(252 243 160/.7),rgb(80 72 10/.55));border-color:rgb(190 170 0/.8);box-shadow:var(--hi),0 0 0 2px rgb(190 170 0/.7),0 8px 26px rgb(215 195 0/.25)}
 .av{background:var(--gl2);box-shadow:var(--hi),0 2px 8px var(--gs)}
 .chip{background:var(--gl2);box-shadow:var(--hi)}
 .ok,.warn,.bad{box-shadow:var(--hi)}.ok{background:var(--okbg)}.warn{background:var(--warnbg)}.bad{background:var(--badbg)}
@@ -267,8 +273,10 @@ tr.click:hover td{background:var(--gl2)}
 th{border-bottom:1px solid var(--line)}
 .gh{border-bottom:1px solid var(--line)}
 /* glass header + nav */
-.top{position:sticky;top:0;z-index:14;background:rgb(30 27 28/.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid rgb(255 194 14/.55);box-shadow:inset 0 -1px 0 rgb(255 255 255/.06),0 8px 30px rgb(0 0 0/.18)}
-.acct{background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12)}
+.top{position:sticky;top:0;z-index:14;background:rgb(248 225 0/.88);color:#161616;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid rgb(0 0 0/.12);box-shadow:inset 0 1px 0 rgb(255 255 255/.6),0 8px 30px rgb(120 110 0/.18)}
+.top .brand span,.top .clock small{color:rgb(22 22 22/.62)}.brand b{font-weight:800;font-style:italic;letter-spacing:-.01em}
+.top .acct{color:#161616}.top .an small{color:rgb(22 22 22/.6)}.top .av.sm{background:#161616;color:#F8E100}
+.acct{background:rgb(255 255 255/.35);border:1px solid rgb(0 0 0/.12);box-shadow:inset 0 1px 0 rgb(255 255 255/.6)}
 nav{background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid var(--gb);top:var(--toph,60px)}
 /* glass sheets */
 .modal{background:rgb(20 18 16/.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -276,16 +284,16 @@ nav{background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var
 .toast{background:rgb(30 27 28/.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgb(255 255 255/.14);border-radius:999px;box-shadow:inset 0 1px 0 rgb(255 255 255/.15),0 12px 30px rgb(0 0 0/.25)}
 .bulk{background:rgb(30 27 28/.75);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgb(255 255 255/.14);border-radius:24px;box-shadow:inset 0 1px 0 rgb(255 255 255/.15),0 14px 36px rgb(0 0 0/.3)}
 /* login */
-.login{background:#1b1819;background-image:radial-gradient(70vmax 60vmax at 0% 0%,rgb(255 194 14/.55),transparent 60%),radial-gradient(60vmax 50vmax at 100% 100%,rgb(200 16 46/.35),transparent 60%),radial-gradient(50vmax 40vmax at 100% 0%,rgb(255 150 40/.3),transparent 60%)}
+.login{background:#1b1819;background-image:radial-gradient(70vmax 60vmax at 0% 0%,rgb(248 225 0/.6),transparent 60%),radial-gradient(60vmax 50vmax at 100% 100%,rgb(217 200 172/.35),transparent 60%)}
 .lcard{background:light-dark(rgb(255 252 244/.85),rgb(40 37 38/.55));border:1px solid rgb(255 255 255/.45);border-top:1px solid rgb(255 255 255/.8);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:30px;box-shadow:inset 0 1px 0 rgb(255 255 255/.8),0 30px 80px rgb(0 0 0/.35)}
-.lcard .mark{filter:drop-shadow(0 4px 10px rgb(255 170 0/.45))}
+.lcard .mark{filter:drop-shadow(0 4px 10px rgb(215 195 0/.45))}
 @media(max-width:760px){
  .top{border-bottom:0;border-radius:0 0 22px 22px}
  nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));top:auto;border:1px solid var(--gb);border-radius:30px;padding:5px;gap:2px;
   background:light-dark(rgb(255 255 255/.55),rgb(38 35 36/.55));box-shadow:var(--hi),0 12px 36px light-dark(rgb(60 45 0/.22),rgb(0 0 0/.55))}
  nav a{border:0;border-radius:24px;min-height:56px;padding:6px 2px;transition:background .25s,transform .2s}
  nav a[aria-current]{background:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.12));box-shadow:var(--hi),0 3px 12px var(--gs);color:var(--ink)}
- nav a[aria-current] svg{stroke:light-dark(#9A6B00,#FFC20E)}
+ nav a[aria-current] svg{stroke:light-dark(#6E5A36,#F8E100)}
  nav a:active{transform:scale(.94)}
  main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
  .gh{background:light-dark(rgb(244 239 228/.7),rgb(20 18 19/.7));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);top:var(--toph,52px);margin-inline:-12px;padding-inline:12px}
@@ -302,7 +310,7 @@ nav{background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var
 </head>
 <body>
 <header class="top">
- <div class="brand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#FFC20E"/><path d="M8 21V9h4v8h7v4z" fill="#231F20"/><circle cx="21" cy="11" r="3" fill="#C8102E"/></svg><b>UltraTech</b><span>Attendance</span></div>
+ <div class="brand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#161616"/><path d="M8 21V9h4v8h7v4z" fill="#F8E100"/><circle cx="21" cy="11" r="3" fill="#D9C8AC"/></svg><b>UltraTech</b><span>Attendance</span></div>
  <div class="clock"><b id="clk"></b><small id="clks">Colombo time</small></div>
  <button class="acct" id="acct" data-act="acct" aria-label="Account"></button>
 </header>
@@ -1020,7 +1028,7 @@ function vQueue(){
  return`<div class="head"><div><h1>${greet}, ${esc(me().name.split(' ')[0])}</h1><p>${esc(me().scope)}</p></div>
  <div class="seg" role="radiogroup" aria-label="Language">${[['en','English'],['si','සිංහල'],['ta','தமிழ்']].map(([k,l])=>`<label><input type="radio" name="lang" data-act="lang" value="${k}"${U.lang===k?' checked':''}>${l}</label>`).join('')}</div></div>
  <div class="qwrap"><div>
- <div class="sum"><div class="${xs.length?'hot':''}"><b>${xs.length}</b>${t('open')}</div><div class="${od?'hot':''}"><b>${od}</b>${t('overdue')}</div><div><b>${cl}</b>${t('claims')}</div><div><b>${pendingOTFor(me()).length}</b>OT approvals</div></div>
+ <div class="sum"><div><b>${xs.length}</b>${t('open')}</div><div class="${od?'hot':''}"><b>${od}</b>${t('overdue')}</div><div><b>${cl}</b>${t('claims')}</div><div><b>${pendingOTFor(me()).length}</b>OT approvals</div></div>
  ${xs.length?q:`<div class="panel empty"><b>${t('clear')}</b>${t('clear2')}</div>`}
  ${U.sel.length?`<div class="bulk"><b>${U.sel.length} ${t('sel')}</b><button class="btn s" data-act="selnone" style="background:transparent;color:#fff;border-color:#666">Clear</button><button class="btn s p" data-act="bulk">${t('bulk')}</button></div>`:''}
  </div></div>`;
@@ -1129,7 +1137,7 @@ function vConsole(){
  const allOpen=Object.values(S.exs).filter(x=>ACTIVE.includes(x.state));
  return`<div class="head"><div><h1>Exception console</h1><p>Every exception across warehouses. Select a row to see its punches, messages and history, override it, or reassign it.</p></div>
  <div class="row"><button class="btn" data-act="csvc">Copy as CSV</button></div></div>
- <div class="sum"><div class="hot"><b>${allOpen.length}</b>Open</div><div class="${allOpen.filter(x=>x.sla<S.now).length?'hot':''}"><b>${allOpen.filter(x=>x.sla<S.now).length}</b>SLA breached</div><div><b>${allOpen.filter(x=>x.state==='ESCALATED').length}</b>Escalated</div><div><b>${Object.values(S.exs).filter(x=>x.by==='RULE:BR-20').length}</b>Auto-closed</div><div><b>${Object.values(S.wb).filter(j=>j.status==='FAILED').length}</b>Write-back failed</div></div>
+ <div class="sum"><div><b>${allOpen.length}</b>Open</div><div class="${allOpen.filter(x=>x.sla<S.now).length?'hot':''}"><b>${allOpen.filter(x=>x.sla<S.now).length}</b>SLA breached</div><div><b>${allOpen.filter(x=>x.state==='ESCALATED').length}</b>Escalated</div><div><b>${Object.values(S.exs).filter(x=>x.by==='RULE:BR-20').length}</b>Auto-closed</div><div><b>${Object.values(S.wb).filter(j=>j.status==='FAILED').length}</b>Write-back failed</div></div>
  <div class="panel" style="margin-bottom:14px"><div class="grid g4">
  <label class="f">Search<input type="search" id="fq" data-act="filt" value="${esc(f.q||'')}" placeholder="Name, ID or X-number"></label>
  <label class="f">State${sel('fstate',[['','Open (not closed)'],['all','All states'],...Object.keys(TRANS).map(s=>[s,stLabel(s)])],f.state)}</label>
@@ -1308,22 +1316,21 @@ function vDash(){
  const otPlan=S.ots.filter(o=>o.status==='APPROVED'&&sc.has(o.emp)&&dates.includes(o.date)).reduce((a,o)=>a+(o.end-o.start)/HR,0),otAct=recs.filter(r=>dates.includes(r.date)).reduce((a,r)=>a+r.ot,0)/60;
  const mxR=Math.max(1,...rate.map(r=>r.p));
  return`<div class="head"><div><h1>${mt?`${(mt/Math.max(1,tot)*100).toFixed(1)}% of shifts had a missed checkout this week`:'No missed checkouts this week'}</h1><p>${sup?esc(me().scope):'All warehouses'} · shift dates ${esc(dds(dates[0]))} – ${esc(dds(dates[dates.length-1]))}. </p></div></div>
- <div class="grid g4" style="margin-bottom:18px">
- <div class="panel kpi ${open.length?'hot':''}"><b>${open.length}</b><span>Open now · ${open.filter(x=>x.sla<S.now).length} past SLA</span></div>
- <div class="panel kpi"><b>${med!=null?dur(med):'—'}</b><span>Median time to resolve · p90 ${p90!=null?dur(p90):'—'}</span></div>
- <div class="panel kpi"><b>${Math.round(src.w/st*100)}%</b><span>Missing checkouts closed by the worker's own reply</span></div>
- <div class="panel kpi"><b>${saved.toFixed(1)} h</b><span>HR time saved this week (est. ${cfg('baseline.hr_minutes_per_correction')} min per manual correction)</span></div>
+ <div class="grid g4" style="margin-bottom:14px">
+ <div class="panel kpi"><b>${open.length}</b><span>Open exceptions</span>${open.filter(x=>x.sla<S.now).length?`<div><span class="chip bad"><span class="dot"></span>${open.filter(x=>x.sla<S.now).length} past deadline</span></div>`:'<div><span class="chip ok">All within deadline</span></div>'}</div>
+ <div class="panel kpi"><b>${med!=null?dur(med):'—'}</b><span>Typical time to resolve · slowest 10% over ${p90!=null?dur(p90):'—'}</span></div>
+ <div class="panel kpi"><b>${Math.round(src.w/st*100)}%</b><span>of missing checkouts fixed by the worker's own text reply</span></div>
+ <div class="panel kpi"><b>${saved.toFixed(1)} h</b><span>HR time saved this week</span></div>
  </div>
- <div class="grid g2">
- <section class="panel"><h3>Missed-checkout rate by shift date</h3><div class="bars">${rate.map(r=>`<div class="bar"><span>${esc(wdd(dayMs(r.d)))}</span><i style="width:${r.p/mxR*100}%"></i><span>${r.p.toFixed(1)}% · ${r.m}/${r.n}</span></div>`).join('')}</div><p class="note">Missing checkouts ÷ shifts with a check-in.</p></section>
- <section class="panel"><h3>How missing checkouts were closed</h3><div class="stack3">${[[src.w,'var(--ok)'],[src.s,'var(--ink)'],[src.h,'var(--warn)'],[src.r,'var(--brick)']].map(([n,c])=>n?`<i style="width:${n/st*100}%;background:${c}"></i>`:'').join('')}</div>
- <div class="legend"><span style="--c:var(--ok)">Worker reply ${src.w}</span><span style="--c:var(--ink)">Supervisor ${src.s}</span><span style="--c:var(--warn)">HR / manager ${src.h}</span><span style="--c:var(--brick)">Auto-close rule ${src.r}</span></div>
- <h3 style="margin-top:20px">Current shift</h3>${cur?`<p><span class="big">${inn}</span><span class="mute"> of ${ros.length} rostered checked in · ${esc(cur.s.name)} ${esc(dds(cur.date))}</span></p>`:'<p class="mute">Between shifts.</p>'}</section>
- <section class="panel"><h3>Open exceptions by type</h3><div class="bars">${Object.entries(byType).sort().map(([k,n])=>`<div class="bar"><span>${esc(k+' '+EXT[k].n)}</span><i class="g" style="width:${n/mxT*100}%"></i><span>${n}</span></div>`).join('')||'<p class="mute">None open.</p>'}</div>
- <h3 style="margin-top:20px">Open by team</h3><div class="bars">${byTeam.map(v=>`<div class="bar"><span>${esc(v.t.name)}</span><i class="g" style="width:${v.n/mxTeam*100}%"></i><span>${v.n}</span></div>`).join('')}</div></section>
- <section class="panel"><h3>Most missed checkouts (this week)</h3>${topL.length?`<div class="bars">${topL.map(([no,n])=>`<div class="bar"><span>${esc(emp(no).name)}</span><i style="width:${n/topL[0][1]*100}%"></i><span>${n}</span></div>`).join('')}</div>`:'<p class="mute">None.</p>'}
- <h3 style="margin-top:20px">Overtime</h3><p><span class="big">${otAct.toFixed(1)} h</span> <span class="mute">paid OT recorded · ${otPlan.toFixed(1)} h approved</span></p>
- <p class="mute">Write-back: ${Object.values(S.wb).filter(j=>j.status==='FAILED').length} failed · HRIS ${S.hrisUp?'online':'offline'}</p></section>
+ <div class="dgrid">
+ <section class="panel"><h3>Missed checkouts by day</h3><p class="sub">Share of shifts where the worker checked in but not out</p><div class="bars">${rate.map(r=>`<div class="bar" title="${r.m} of ${r.n} shifts"><span>${esc(wdd(dayMs(r.d)))}</span><i class="${r.p===mxR&&r.m?'hl':''}" style="width:${r.p/mxR*100}%"></i><span><em>${Math.round(r.p)}%<small class="mute">${r.m} of ${r.n}</small></em></span></div>`).join('')}</div>${rate.some(r=>r.m)?`<p class="note">Highlighted: the worst day, ${esc(wdd(dayMs(rate.find(r=>r.p===mxR).d)))}.</p>`:''}</section>
+ <section class="panel"><h3>Who fixed missing checkouts</h3><p class="sub">${st} closed this week</p><div class="bars">${[['Worker replied',src.w,1],['Supervisor',src.s],['HR or manager',src.h],['Closed automatically',src.r]].map(([l,n,h])=>`<div class="bar"><span>${l}</span><i class="${h?'hl':''}" style="width:${n/st*100}%"></i><span><em>${Math.round(n/st*100)}%<small class="mute">${n}</small></em></span></div>`).join('')}</div>
+ <h3 style="margin-top:22px">Current shift</h3>${cur?`<p style="margin:0"><span class="big">${inn}</span><span class="mute"> of ${ros.length} rostered have checked in · ${esc(cur.s.name)} ${esc(dds(cur.date))}</span></p>`:'<p class="mute">Between shifts.</p>'}</section>
+ <section class="panel"><h3>Open exceptions</h3><p class="sub">By type</p><div class="bars">${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="bar"><span>${esc(EXT[k].n)}</span><i style="width:${n/mxT*100}%"></i><span><em>${n}</em></span></div>`).join('')||'<p class="mute">None open.</p>'}</div>
+ ${sup?'':`<p class="sub" style="margin-top:18px">By team</p><div class="bars">${byTeam.map(v=>`<div class="bar"><span>Team ${esc(v.t.name)}</span><i style="width:${v.n/mxTeam*100}%"></i><span><em>${v.n}</em></span></div>`).join('')}</div>`}</section>
+ <section class="panel"><h3>Most missed checkouts</h3><p class="sub">Workers to talk to this week</p>${topL.length?`<div class="bars">${topL.map(([no,n],i)=>`<div class="bar"><span>${esc(emp(no).name)}</span><i class="${i===0&&(!topL[1]||topL[1][1]<n)?'hl':''}" style="width:${n/topL[0][1]*100}%"></i><span><em>${n}</em></span></div>`).join('')}</div>`:'<p class="mute">None.</p>'}
+ <h3 style="margin-top:22px">Overtime</h3><p style="margin:0"><span class="big">${otAct.toFixed(1)} h</span> <span class="mute">paid · ${otPlan.toFixed(1)} h approved</span></p>
+ <p class="mute">HRIS sync ${S.hrisUp?'connected':'not reachable'} · ${Object.values(S.wb).filter(j=>j.status==='FAILED').length} failed updates</p></section>
  </div>`;
 }
 
@@ -1413,7 +1420,7 @@ function vPresenter(){
 function vLogin(){
  const m=U.lm||'sup';
  return`<div class="login"><div class="lcard">
- <div class="lbrand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#FFC20E"/><path d="M8 21V9h4v8h7v4z" fill="#231F20"/><circle cx="21" cy="11" r="3" fill="#C8102E"/></svg><div><b>UltraTech</b><span>Attendance</span></div></div>
+ <div class="lbrand"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#161616"/><path d="M8 21V9h4v8h7v4z" fill="#F8E100"/><circle cx="21" cy="11" r="3" fill="#D9C8AC"/></svg><div><b>UltraTech</b><span>Attendance</span></div></div>
  <h1>Sign in</h1>
  <div class="seg wide" role="tablist"><label><input type="radio" name="lm" data-act="lm" value="sup"${m==='sup'?' checked':''}>Supervisor</label><label><input type="radio" name="lm" data-act="lm" value="off"${m==='off'?' checked':''}>Office staff</label></div>
  ${m==='sup'?(U.otp?`<form data-form="otp" class="grid"><p class="mute">Enter the 6-digit code we sent to ${esc(maskM(U.otp))}.</p><label class="f">Code<input type="text" id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label><p class="err" id="l-err"></p><button class="btn p big1">Sign in</button><button type="button" class="btn" data-act="otpback">Use another number</button></form>`
