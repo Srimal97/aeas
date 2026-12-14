@@ -519,7 +519,7 @@ function periodsFor(day){const d=new Date(day);let y=d.getUTCFullYear(),m=d.getU
 function newState(startAt){
  const start=startAt||colomboNow(),anchor=dstr(start);
  const rng=mulberry(20261214);
- S={v:2,anchor,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start,lastIngest:0,lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
+ S={v:3,anchor,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start,lastIngest:0,lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
   types:Object.fromEntries(Object.keys(EXT).map(k=>[k,true])),tpl:JSON.parse(JSON.stringify(TPL)),reasons:REASONS.slice(),
   warehouses:[{code:'WH-PEL',name:'Peliyagoda warehouse'},{code:'WH-KEL',name:'Kelaniya warehouse'}],
   devices:[{code:'PEL-G1-IN',wh:'WH-PEL',gate:'Main gate',dir:'IN',vendor:'Biometric terminal',tol:120},{code:'PEL-G1-OUT',wh:'WH-PEL',gate:'Main gate',dir:'OUT',vendor:'Biometric terminal',tol:120},{code:'KEL-G1',wh:'WH-KEL',gate:'Gate 1',dir:null,vendor:'Biometric terminal',tol:120},{code:'KEL-G2',wh:'WH-KEL',gate:'Loading bay',dir:null,vendor:'Biometric terminal',tol:120}],
@@ -534,6 +534,8 @@ function newState(startAt){
  const shOf=i=>['MORNING','EVENING','NIGHT'][Math.floor((i%12)/4)];
  const dates=[];for(let d=-6;d<=3;d++)dates.push(dstr(dayMs(anchor)+d*DAY));
  S.emps.forEach((e,i)=>{if(e.no==='E1024')return;dates.forEach((date,di)=>{S.roster.push({emp:e.no,date,shift:shOf(i),src:'HRIS',rest:di<6&&di===(i%6)&&!(i%12===0)})})});
+ const later=[];for(let d=4;d<=27;d++)later.push(dstr(dayMs(anchor)+d*DAY));
+ S.emps.forEach((e,i)=>{if(e.no==='E1024')return;later.forEach(date=>{S.roster.push({emp:e.no,date,shift:shOf(i),src:'HRIS',rest:(Math.floor(dayMs(date)/DAY)+i)%7===0})})});
  let n=0;const P=(no,t,dir,delay)=>{const e=IX.emp?.[no]||S.emps.find(x=>x.no===no);const kel=e?e.wh==='WH-KEL':true;
   S.punches.push({n:++n,src:'HRIS',emp:no,dev:kel?(rng()<.7?'KEL-G1':'KEL-G2'):(dir==='OUT'?'PEL-G1-OUT':'PEL-G1-IN'),t,dir:kel?null:dir,recv:t+(delay!=null?delay:(1+Math.floor(rng()*4))*MIN)})};
  const T=(date,h,m)=>dayMs(date)+(h*60+m)*MIN;

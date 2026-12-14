@@ -206,6 +206,39 @@ nav a .sl{display:none}nav a svg{display:none}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.brand span{display:none}}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 
+
+/* roster */
+.sh-m{--sc:#FFC20E;--st:#231F20}.sh-e{--sc:#F28C28;--st:#231F20}.sh-n{--sc:#2E2A2B;--st:#FFD34D}.sh-r{--sc:light-dark(rgb(35 31 32/.08),rgb(255 255 255/.1));--st:var(--mute)}
+.rnav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rnav b{flex:1;text-align:center;font-size:18px}
+.rarr{width:48px;padding:0;font-size:26px;line-height:1;border-radius:50%!important}
+.rstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.rd{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 7px;border-radius:18px;border:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--hi);cursor:pointer;color:var(--ink)}
+.rd small{font-size:12px;font-weight:600}.rd b{font-size:19px;line-height:1.2}
+.rd.today small{color:var(--gold)}.rd.today b{color:var(--gold)}
+.rd.on{background:linear-gradient(180deg,#FFD84A,#FFC20E);border-color:rgb(200 140 0/.55);color:#231F20;box-shadow:inset 0 1px 0 rgb(255 255 255/.7),0 6px 16px rgb(255 170 0/.35)}.rd.on small,.rd.on b{color:#231F20}
+.rdots{display:flex;gap:3px;height:6px}.rdots i{width:6px;height:6px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 1px rgb(255 255 255/.6)}
+.rleg{margin:4px 0 14px}.rleg span::before{background:var(--sc);width:12px;height:12px;border-radius:4px;vertical-align:-1px}
+.rdh{margin:4px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rgrp{margin-bottom:12px;border-left:6px solid var(--sc)!important;padding:14px 16px}
+.rgh{display:flex;align-items:baseline;gap:10px}.rgh h3{margin:0}.rgh .rc{margin-left:auto;background:var(--sc);color:var(--st);border-radius:999px;min-width:30px;text-align:center;padding:1px 9px;font-size:14px}
+.rlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.rlist li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.rlist li:first-child{border-top:0}
+.av.sm2{width:36px;height:36px;font-size:13px;grid-row:auto;flex:none}
+.rn{display:flex;flex-direction:column;line-height:1.2;flex:1}.rn small{font-size:13px}
+.rgridw{max-height:calc(100vh - 260px);overflow:auto}
+.rgrid{font-size:14px}.rgrid th,.rgrid td{text-align:center;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rgrid thead th{position:sticky;top:0;z-index:2;background:light-dark(rgb(255 255 255/.85),rgb(40 37 38/.9));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid var(--line)}
+.rgrid thead th button{all:unset;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;font-weight:600;font-size:12px;color:var(--mute);padding:2px 6px;border-radius:10px}.rgrid thead th button b{font-size:17px;color:var(--ink)}
+.rgrid th[scope=row]{position:sticky;left:0;z-index:1;text-align:left;background:light-dark(rgb(255 255 255/.85),rgb(40 37 38/.9));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);padding-left:14px;min-width:150px}
+.rgrid th[scope=row] b{font-weight:600}.rgrid th[scope=row] b.l3{display:block}.rgrid th[scope=row] small{font-weight:400}
+.rgrid thead th:first-child{left:0;z-index:3;text-align:left;padding-left:14px}
+.rgrid .today{background:light-dark(rgb(255 194 14/.14),rgb(255 194 14/.1))}.rgrid thead th.today button b{color:var(--gold)}
+.rs{display:inline-flex;align-items:center;gap:4px;background:var(--sc);color:var(--st);border-radius:9px;padding:3px 8px;font-weight:700;font-size:12px;min-width:46px;justify-content:center;position:relative}
+.rx{width:7px;height:7px;border-radius:50%;display:inline-block}.rx.ok{background:#2fbf63}.rx.bad{background:#ff4d5e}
+.rgrid tfoot th,.rgrid tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.rc0{color:var(--mute)}
+.l1{display:none}
+@media(max-width:760px){.rgrid .l3{display:none}.rgrid .l1{display:inline}.rgrid th[scope=row] b.l3{display:none}.rgrid th[scope=row] b.l1{display:block}.rgrid th,.rgrid td{padding:6px 2px}.rgrid thead th button{padding:2px}.rgrid th[scope=row]{min-width:0;width:100px;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:10px;font-size:13px}.rs{min-width:26px!important;padding:3px 4px!important}.rgrid thead th:first-child{font-size:12px}.rgrid th[scope=row] small{display:none}.rs{min-width:38px;padding:3px 5px}.rnav b{font-size:16px}.rgridw{max-height:none}}
 /* ===== Liquid glass layer ===== */
 :root{--gl:light-dark(rgb(255 255 255/.52),rgb(38 35 36/.52));--gl2:light-dark(rgb(255 255 255/.72),rgb(48 44 45/.7));
 --gb:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.12));--gs:light-dark(rgb(60 45 0/.10),rgb(0 0 0/.45));
@@ -799,7 +832,7 @@ function periodsFor(day){const d=new Date(day);let y=d.getUTCFullYear(),m=d.getU
 function newState(startAt){
  const start=startAt||colomboNow(),anchor=dstr(start);
  const rng=mulberry(20261214);
- S={v:2,anchor,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start,lastIngest:0,lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
+ S={v:3,anchor,seq:{a:0,m:0,x:0,o:0,w:0},now:0,start,lastIngest:0,lastIngest:0,cfg:Object.fromEntries(CFG_DEF.map(d=>[d[0],d[1]])),
   types:Object.fromEntries(Object.keys(EXT).map(k=>[k,true])),tpl:JSON.parse(JSON.stringify(TPL)),reasons:REASONS.slice(),
   warehouses:[{code:'WH-PEL',name:'Peliyagoda warehouse'},{code:'WH-KEL',name:'Kelaniya warehouse'}],
   devices:[{code:'PEL-G1-IN',wh:'WH-PEL',gate:'Main gate',dir:'IN',vendor:'Biometric terminal',tol:120},{code:'PEL-G1-OUT',wh:'WH-PEL',gate:'Main gate',dir:'OUT',vendor:'Biometric terminal',tol:120},{code:'KEL-G1',wh:'WH-KEL',gate:'Gate 1',dir:null,vendor:'Biometric terminal',tol:120},{code:'KEL-G2',wh:'WH-KEL',gate:'Loading bay',dir:null,vendor:'Biometric terminal',tol:120}],
@@ -814,6 +847,8 @@ function newState(startAt){
  const shOf=i=>['MORNING','EVENING','NIGHT'][Math.floor((i%12)/4)];
  const dates=[];for(let d=-6;d<=3;d++)dates.push(dstr(dayMs(anchor)+d*DAY));
  S.emps.forEach((e,i)=>{if(e.no==='E1024')return;dates.forEach((date,di)=>{S.roster.push({emp:e.no,date,shift:shOf(i),src:'HRIS',rest:di<6&&di===(i%6)&&!(i%12===0)})})});
+ const later=[];for(let d=4;d<=27;d++)later.push(dstr(dayMs(anchor)+d*DAY));
+ S.emps.forEach((e,i)=>{if(e.no==='E1024')return;later.forEach(date=>{S.roster.push({emp:e.no,date,shift:shOf(i),src:'HRIS',rest:(Math.floor(dayMs(date)/DAY)+i)%7===0})})});
  let n=0;const P=(no,t,dir,delay)=>{const e=IX.emp?.[no]||S.emps.find(x=>x.no===no);const kel=e?e.wh==='WH-KEL':true;
   S.punches.push({n:++n,src:'HRIS',emp:no,dev:kel?(rng()<.7?'KEL-G1':'KEL-G2'):(dir==='OUT'?'PEL-G1-OUT':'PEL-G1-IN'),t,dir:kel?null:dir,recv:t+(delay!=null?delay:(1+Math.floor(rng()*4))*MIN)})};
  const T=(date,h,m)=>dayMs(date)+(h*60+m)*MIN;
@@ -866,8 +901,8 @@ if(typeof module!=='undefined')module.exports={get S(){return S},colomboNow,newS
 const $=s=>document.querySelector(s);
 const clean=v=>String(v??'').replace(/\s*\((?:[A-Z]{1,3}-[A-Z0-9]+)[^)]*\)/g,'');
 const esc=v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='aeas-state-v2',UKEY='aeas-ui-v2';
-let U={who:null,view:'',lang:'en',sel:[],phone:null,f:{},tlEmp:'E1003',rep:'R-01',teamDate:null,otDate:null};
+const KEY='aeas-state-v3',UKEY='aeas-ui-v2';
+let U={rWeek:null,rDay:null,rMode:null,rTeam:'',who:null,view:'',lang:'en',sel:[],phone:null,f:{},tlEmp:'E1003',rep:'R-01',teamDate:null,otDate:null};
 try{Object.assign(U,JSON.parse(localStorage.getItem(UKEY)||'{}'));U.sel=[]}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(UKEY,JSON.stringify({...U,sel:[]}))}catch(e){}}
 const me=()=>user(U.who);
@@ -882,6 +917,7 @@ const VIEWS=[
  {id:'console',l:'Exceptions',r:['HR','MANAGER']},
  {id:'overtime',l:'Overtime',r:['SUPERVISOR','MANAGER','HR']},
  {id:'team',l:'Team attendance',r:['SUPERVISOR','MANAGER','HR']},
+ {id:'roster',l:'Roster',r:['SUPERVISOR','MANAGER','HR']},
  {id:'timeline',l:'Worker timeline',r:['HR','ADMIN']},
  {id:'cutoff',l:'Cut-off',r:['HR']},
  {id:'writeback',l:'Write-back',r:['HR','ADMIN']},
@@ -895,8 +931,8 @@ const VIEWS=[
  {id:'messages',l:'Messages',r:['HR','ADMIN']},
  {id:'presenter',l:'Presenter',hidden:true,r:['SUPERVISOR','HR','MANAGER','ADMIN']},
 ];
-const ICON={queue:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',console:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',overtime:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3',team:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a3.5 3.5 0 0 1 0 7M22 21c0-3-2-5-4-5.5',timeline:'M6 3v18M6 6h12M6 12h9M6 18h12',cutoff:'M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4',writeback:'M12 16V4M8 8l4-4 4 4M4 20h16',dashboard:'M5 20V11M12 20V4M19 20v-6',reports:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',master:'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',users:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',health:'M3 12h4l3-8 4 16 3-8h4',audit:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',sim:'M7 4l13 8-13 8z',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'};
-const SHORT={queue:'Queue',console:'Exceptions',overtime:'Overtime',team:'Team',timeline:'Timeline',cutoff:'Cut-off',writeback:'Write-back',dashboard:'Dashboard',reports:'Reports',master:'Master',settings:'Settings',users:'Users',health:'Health',audit:'Audit'};
+const ICON={roster:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2',queue:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',console:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',overtime:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3',team:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a3.5 3.5 0 0 1 0 7M22 21c0-3-2-5-4-5.5',timeline:'M6 3v18M6 6h12M6 12h9M6 18h12',cutoff:'M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4',writeback:'M12 16V4M8 8l4-4 4 4M4 20h16',dashboard:'M5 20V11M12 20V4M19 20v-6',reports:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',master:'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',users:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',health:'M3 12h4l3-8 4 16 3-8h4',audit:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',sim:'M7 4l13 8-13 8z',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'};
+const SHORT={roster:'Roster',queue:'Queue',console:'Exceptions',overtime:'Overtime',team:'Team',timeline:'Timeline',cutoff:'Cut-off',writeback:'Write-back',dashboard:'Dashboard',reports:'Reports',master:'Master',settings:'Settings',users:'Users',health:'Health',audit:'Audit'};
 const allowed=()=>VIEWS.filter(v=>v.r.includes(role()));
 const navViews=()=>allowed().filter(v=>!v.hidden);
 const roleName=r=>({SUPERVISOR:'Supervisor',HR:'HR operator',MANAGER:'Operations manager',ADMIN:'Administrator'})[r];
@@ -938,7 +974,7 @@ function render(){
  if(!U.who){renderTop();$('#main').innerHTML=vLogin();return}
  if(!allowed().some(v=>v.id===U.view))U.view=home();
  renderTop();
- const f={queue:vQueue,console:vConsole,overtime:vOT,team:vTeam,timeline:vTimeline,cutoff:vCutoff,writeback:vWB,dashboard:vDash,reports:vReports,master:vMaster,settings:vSettings,users:vUsers,health:vHealth,audit:vAudit,messages:vMessages,presenter:vPresenter}[U.view];
+ const f={queue:vQueue,console:vConsole,overtime:vOT,team:vTeam,roster:vRoster,timeline:vTimeline,cutoff:vCutoff,writeback:vWB,dashboard:vDash,reports:vReports,master:vMaster,settings:vSettings,users:vUsers,health:vHealth,audit:vAudit,messages:vMessages,presenter:vPresenter}[U.view];
  const y=scrollY;$('#main').innerHTML=clean(f());scrollTo(0,y);
  const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
 }
@@ -1152,6 +1188,51 @@ function vTeam(){
  </tbody></table></div>`;
 }
 
+/* ---------- roster calendar ---------- */
+const SHC={MORNING:'m',EVENING:'e',NIGHT:'n'};
+function vRoster(){
+ const today=dstr(S.now),td=dayMs(today);
+ const mon=d=>{const x=dayMs(d),w=(new Date(x).getUTCDay()+6)%7;return dstr(x-w*DAY)};
+ if(!U.rWeek)U.rWeek=mon(today);
+ if(!U.rDay)U.rDay=today;
+ if(!U.rMode)U.rMode=matchMedia('(max-width:760px)').matches?'day':'week';
+ const days=[...Array(7)].map((_,i)=>dstr(dayMs(U.rWeek)+i*DAY));
+ if(!days.includes(U.rDay))U.rDay=days.includes(today)?today:days[0];
+ let sc=scopeEmps();const multi=me().role!=='SUPERVISOR';
+ if(multi&&U.rTeam)sc=sc.filter(e=>e.team===U.rTeam);
+ const ro=(e,d)=>(IX.r[e.no]||[]).find(r=>r.date===d);
+ const rec=(e,d)=>(IX.rec[e.no]||[]).find(r=>r.date===d&&!r.void);
+ const all=S.roster.map(r=>r.date).sort(),minD=mon(all[0]),maxD=all[all.length-1];
+ const canPrev=U.rWeek>minD,canNext=dstr(dayMs(U.rWeek)+7*DAY)<=maxD;
+ const wk=`${dayMs(days[0])===dayMs(days[6])?'':''}${new Date(dayMs(days[0])).getUTCDate()} ${MON[new Date(dayMs(days[0])).getUTCMonth()]} – ${new Date(dayMs(days[6])).getUTCDate()} ${MON[new Date(dayMs(days[6])).getUTCMonth()]}`;
+ const cnt=(d,code)=>sc.filter(e=>{const r=ro(e,d);return r&&!r.rest&&r.shift===code}).length;
+ const head=`<div class="head"><div><h1>Roster</h1><p>${esc(multi?(U.rTeam?'Team '+team(U.rTeam).name:'All teams'):me().scope)} · ${sc.length} workers</p></div>
+ <div class="row">${multi?`<select data-act="rteam" style="width:auto">${['',...S.teams.map(t=>t.id)].map(t=>`<option value="${t}"${t===U.rTeam?' selected':''}>${t?'Team '+esc(team(t).name):'All teams'}</option>`).join('')}</select>`:''}
+ <div class="seg"><label><input type="radio" name="rmode" data-act="rmode" value="day"${U.rMode==='day'?' checked':''}>Day</label><label><input type="radio" name="rmode" data-act="rmode" value="week"${U.rMode==='week'?' checked':''}>Week</label></div></div></div>
+ <div class="rnav"><button class="btn rarr" data-act="rwk" data-id="-1"${canPrev?'':' disabled'} aria-label="Previous week">‹</button><b>${esc(wk)}</b>${days.includes(today)?'':`<button class="btn s" data-act="rtoday">This week</button>`}<button class="btn rarr" data-act="rwk" data-id="1"${canNext?'':' disabled'} aria-label="Next week">›</button></div>`;
+ const strip=`<div class="rstrip">${days.map(d=>{const x=new Date(dayMs(d));return`<button class="rd${d===U.rDay?' on':''}${d===today?' today':''}" data-act="rday" data-id="${d}"><small>${WD[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><span class="rdots">${['MORNING','EVENING','NIGHT'].map(c=>cnt(d,c)?`<i class="sh-${SHC[c]}"></i>`:'').join('')}</span></button>`}).join('')}</div>`;
+ const legend=`<div class="legend rleg">${S.shifts.map(s=>`<span class="sh-${SHC[s.code]}">${esc(s.name)} ${tm(dayMs(today)+s.start*MIN)}–${tm(dayMs(today)+s.end*MIN)}</span>`).join('')}<span class="sh-r">Rest day</span></div>`;
+ const status=(e,d)=>{if(d>today)return'';const r=rec(e,d);if(!r)return d<today?'<span class="chip bad">No show</span>':'';const s=recStatus(r);
+  return`<span class="chip ${({COMPLETE:'ok',LOCKED:'ok',EXCEPTION:'bad',ABSENT:'bad',OPEN:'warn',OFF:''})[s]||''}">${esc(({COMPLETE:'Attended',LOCKED:'Attended',EXCEPTION:'Needs action',ABSENT:'Absent',OPEN:d===today?'On shift':'Open',OFF:'Off'})[s])}</span>`};
+ if(U.rMode==='day'){
+  const d=U.rDay,x=new Date(dayMs(d));
+  const groups=S.shifts.map(s=>({s,ws:sc.filter(e=>{const r=ro(e,d);return r&&!r.rest&&r.shift===s.code})}));
+  const rest=sc.filter(e=>{const r=ro(e,d);return r&&r.rest}),none=sc.filter(e=>!ro(e,d));
+  const li=(e,extra)=>`<li><span class="av sm2">${esc(ini(e.name))}</span><span class="rn"><b>${esc(e.name)}</b><small>${esc(e.no)}${multi?' · Team '+esc(team(e.team).name):''}</small></span>${extra||''}</li>`;
+  return head+strip+legend+`<h2 class="rdh">${esc(wdd(dayMs(d)))}${d===today?' <span class="chip">Today</span>':''}</h2>
+  ${groups.map(({s,ws})=>{const i=inst(d,s.code);return`<section class="panel rgrp sh-${SHC[s.code]}"><div class="rgh"><h3>${esc(s.name)}</h3><span class="mute">${tm(i.s)}–${tm(i.e)}</span><b class="rc">${ws.length}</b></div>${ws.length?`<ul class="rlist">${ws.map(e=>li(e,status(e,d))).join('')}</ul>`:'<p class="mute">Nobody rostered</p>'}</section>`}).join('')}
+  ${rest.length?`<section class="panel rgrp sh-r"><div class="rgh"><h3>Rest day</h3><b class="rc">${rest.length}</b></div><ul class="rlist">${rest.map(e=>li(e)).join('')}</ul></section>`:''}
+  ${none.length?`<section class="panel rgrp"><div class="rgh"><h3>Not on roster</h3><b class="rc">${none.length}</b></div><ul class="rlist">${none.map(e=>li(e)).join('')}</ul></section>`:''}`;
+ }
+ const cell=(e,d)=>{const r=ro(e,d);if(!r)return`<td class="rc0">—</td>`;if(r.rest)return`<td><span class="rs sh-r"><span class="l3">Rest</span><span class="l1">R</span></span></td>`;
+  const s=shiftDef(r.shift),rc=d<=today?rec(e,d):null,st=rc?recStatus(rc):(d<today?'MISS':'');
+  return`<td><span class="rs sh-${SHC[r.shift]}" title="${esc(s.name)}"><span class="l3">${esc(s.name.slice(0,3))}</span><span class="l1">${esc(s.name[0])}</span>${st==='EXCEPTION'||st==='ABSENT'||st==='MISS'?'<i class="rx bad"></i>':st==='COMPLETE'||st==='LOCKED'?'<i class="rx ok"></i>':''}</span></td>`};
+ return head+legend+`<div class="tw rgridw"><table class="rgrid"><thead><tr><th>Worker</th>${days.map(d=>{const x=new Date(dayMs(d));return`<th class="${d===today?'today':''}"><button data-act="rday" data-id="${d}" data-m="day">${WD[x.getUTCDay()]}<b>${x.getUTCDate()}</b></button></th>`}).join('')}</tr></thead><tbody>
+ ${sc.map(e=>`<tr><th scope="row"><b class="l3">${esc(e.name)}</b><b class="l1">${esc(e.name.split(' ')[0]+' '+(e.name.split(' ')[1]||'')[0]+'.')}</b><small>${esc(e.no)}</small></th>${days.map(d=>cell(e,d).replace('<td',`<td class="${d===today?'today':''}"`)).join('')}</tr>`).join('')}
+ </tbody><tfoot>${S.shifts.map(s=>`<tr><th scope="row"><span class="rs sh-${SHC[s.code]}">${esc(s.name)}</span></th>${days.map(d=>`<td class="num${d===today?' today':''}">${cnt(d,s.code)}</td>`).join('')}</tr>`).join('')}</tfoot></table></div>
+ <p class="note">Ticks show attendance for past days: green attended, red needs action or absent. Tap a day to see who is on each shift.</p>`;
+}
+
 /* ---------- worker timeline ---------- */
 function vTimeline(){
  const e=emp(U.tlEmp)||S.emps[0];
@@ -1353,6 +1434,9 @@ document.addEventListener('click',ev=>{
  const sup={...me(),ch:'app'};
  switch(k){
   case'close':closeDlg();break;
+  case'rwk':U.rWeek=dstr(dayMs(U.rWeek)+(+id)*7*DAY);U.rDay=null;render();break;
+  case'rtoday':U.rWeek=null;U.rDay=null;render();break;
+  case'rday':U.rDay=id;if(a.dataset.m)U.rMode='day';render();break;
   case'acct':openDlg(`<div class="dh"><div class="row"><span class="av" style="grid-row:auto">${esc(ini(me().name))}</span><div><h2>${esc(me().name)}</h2><p class="mute">${esc(roleName(role()))} · ${esc(me().scope)}</p></div></div><button class="x" data-act="close" aria-label="Close">×</button></div>
    <div class="seg" role="radiogroup" aria-label="Language">${[['en','English'],['si','සිංහල'],['ta','தமிழ்']].map(([k,l])=>`<label><input type="radio" name="lang" data-act="lang" value="${k}"${U.lang===k?' checked':''}>${l}</label>`).join('')}</div>
    <div class="row" style="margin-top:18px"><button class="btn" data-act="signout">Sign out</button></div>`);break;
@@ -1404,6 +1488,8 @@ document.addEventListener('change',ev=>{
   case'filt':U.f={q:$('#fq').value,state:$('#fstate').value,type:$('#ftype').value,wh:$('#fwh').value,team:$('#fteam').value,from:$('#ffrom').value,to:$('#fto').value,sla:$('#fsla').checked,auto:$('#fauto').checked};save();render();break;
   case'otdate':U.otDate=a.value;render();break;
   case'teamdate':U.teamDate=a.value;render();break;
+  case'rmode':U.rMode=a.value;render();break;
+  case'rteam':U.rTeam=a.value;render();break;
   case'tlemp':U.tlEmp=a.value;save();render();break;
   case'rep':U.rep=a.value;save();render();break;
   case'tplc':U.tpl=a.value;render();break;
@@ -1455,7 +1541,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDlg()});
 function route(){const h=location.hash.slice(1);if(U.who&&h&&VIEWS.some(v=>v.id===h&&v.r.includes(role())))U.view=h;render()}
 addEventListener('hashchange',()=>{U.sel=[];route();save()});
 function boot(){
- let ok=false;try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===2&&colomboNow()<dayMs(o.anchor)+2*DAY){loadState(o);ok=true}}}catch(e){}
+ let ok=false;try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===3&&colomboNow()<dayMs(o.anchor)+2*DAY){loadState(o);ok=true}}}catch(e){}
  if(!ok)newState();
  if(S.now<colomboNow())runTo(colomboNow());
  save();if(U.who&&!user(U.who))U.who=null;if(U.who&&!U.view)U.view=home();route();
